@@ -55,6 +55,7 @@ impl Rational {
         }
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn add(&self, other: &Rational) -> Rational {
         let num = self.num.mul(&other.den).add(&other.num.mul(&self.den));
         let den = self.den.mul(&other.den);

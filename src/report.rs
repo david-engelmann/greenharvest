@@ -313,7 +313,7 @@ pub fn markdown_text(report: &JsonValue) -> String {
     lines.push(String::new());
     lines.push(format!(
         "The suite {} under a budget of {} milliseconds. The survivors stand at {} milliseconds of runtime.",
-        markdown_prose(&field_text(report, "suite")),
+        markdown_prose(field_text(report, "suite")),
         field_int(report, "budget_ms"),
         field_int(report, "survivor_runtime_ms"),
     ));
@@ -330,7 +330,7 @@ pub fn markdown_text(report: &JsonValue) -> String {
             lines.push(format!(
                 "| {} | {} | {} | {} | {} | {} | {} |",
                 field_int(row, "rank"),
-                markdown_cell(&field_text(row, "name")),
+                markdown_cell(field_text(row, "name")),
                 field_int(row, "runtime_ms"),
                 field_text(row, "weighted_catches"),
                 field_text(row, "value"),
@@ -353,7 +353,7 @@ pub fn markdown_text(report: &JsonValue) -> String {
         let mut line = if field_text(pack, "disposition") == DISPOSITION_BLOCKED {
             format!(
                 "- {} is held in the suite. Its removal would lose {}.",
-                markdown_prose(&field_text(pack, "name")),
+                markdown_prose(field_text(pack, "name")),
                 field_texts(pack, "blocking_defects")
                     .iter()
                     .map(|defect| markdown_prose(defect))
@@ -363,7 +363,7 @@ pub fn markdown_text(report: &JsonValue) -> String {
         } else {
             format!(
                 "- {} is proposed for quarantine.",
-                markdown_prose(&field_text(pack, "name"))
+                markdown_prose(field_text(pack, "name"))
             )
         };
         let overlap = pack

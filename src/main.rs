@@ -1,15 +1,15 @@
-//! The greenharvest binary, carrying the command line whole over
-//! the ported core.
+//! The `greenharvest` binary, carrying all nine command doors over
+//! the measured suite diet library.
 //!
-//! The shell reads its arguments the way the Python argument
-//! parser reads them, two doors named plan and restore, each
-//! with its own flags and positionals, and it carries argument
-//! bytes end to end as OS strings so a value it hands to the
-//! filesystem is the value it was given. The texts the Python
-//! parser generates stand outside parity, as the contract
-//! records, so a usage refusal and a help answer print the
-//! short usage line of the door that answers. Every line the
-//! tool itself prints is carried exactly.
+//! The command line exposes `plan`, `restore`, `ingest`,
+//! `validate-report`, `validate-quarantine`, `validate-ingest`,
+//! `validate-restore`, `validate-remaining`, and
+//! `validate-markdown`. Each door reads its flags and positionals
+//! while carrying argument bytes end to end as operating system
+//! strings so a path handed to the filesystem is the exact value
+//! given on the command line. Usage refusals and help answers
+//! print the short usage line of the answering door, and every
+//! diagnostic line the tool emits is carried verbatim.
 
 use std::ffi::OsString;
 use std::io::Write;
@@ -640,11 +640,12 @@ fn classify(word: &Word, spec: &Spec) -> Result<Class, ()> {
                 continue;
             }
             let standing = option_units(option.text);
-            if standing.len() >= prefix.len() && standing[..prefix.len()] == *prefix {
-                if matched != Some(option.flag) {
-                    matches += 1;
-                    matched = Some(option.flag);
-                }
+            if standing.len() >= prefix.len()
+                && standing[..prefix.len()] == *prefix
+                && matched != Some(option.flag)
+            {
+                matches += 1;
+                matched = Some(option.flag);
             }
         }
         if matches > 1 {
@@ -1007,7 +1008,7 @@ fn try_command(words: &[Word], pats: &[Pat], start: usize) -> CommandStep {
     CommandStep::Found(door, outcome)
 }
 
-fn last_flag<'a>(parse: &'a DoorParse, flag: FlagId) -> &'a Word {
+fn last_flag(parse: &DoorParse, flag: FlagId) -> &Word {
     parse
         .flags
         .iter()
@@ -1037,7 +1038,7 @@ fn budget_value(word: &Word) -> Result<BigInt, ExitCode> {
     }
 }
 
-fn write_output(path: &PathBuf, display: &str, text: &str) -> Result<(), ExitCode> {
+fn write_output(path: &std::path::Path, display: &str, text: &str) -> Result<(), ExitCode> {
     match std::fs::write(path, text) {
         Ok(()) => Ok(()),
         Err(_) => Err(fail(&format!("the output at {display} cannot be written"))),
@@ -1084,7 +1085,7 @@ fn plan_door(parse: DoorParse) -> ExitCode {
             "the output at {out_dir_display} cannot be written"
         ));
     }
-    let trimmed = out_dir_display.trim_end_matches('/');
+    let trimmed = out_dir_display.trim_end_matches(&['/', '\\'][..]);
     for (name, text) in &outputs {
         let path = out_dir_path.join(name);
         let display = format!("{trimmed}/{name}");
@@ -1318,7 +1319,9 @@ fn run(parse: DoorParse, door: Door) -> ExitCode {
     }
 }
 
-fn main() -> ExitCode {
+const WORKER_STACK_BYTES: usize = 64 * 1024 * 1024;
+
+fn entry() -> ExitCode {
     let raw_args: Vec<OsString> = std::env::args_os().skip(1).collect();
     if raw_args.is_empty() {
         return usage_exit(USAGE_TOP);
@@ -1401,4 +1404,13 @@ fn main() -> ExitCode {
             run(parse, door)
         }
     }
+}
+
+fn main() -> ExitCode {
+    std::thread::Builder::new()
+        .stack_size(WORKER_STACK_BYTES)
+        .spawn(entry)
+        .expect("the worker thread spawns")
+        .join()
+        .expect("the worker thread finishes")
 }
