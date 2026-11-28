@@ -1085,7 +1085,11 @@ fn plan_door(parse: DoorParse) -> ExitCode {
             "the output at {out_dir_display} cannot be written"
         ));
     }
-    let trimmed = out_dir_display.trim_end_matches(&['/', '\\'][..]);
+    let trimmed = if cfg!(windows) {
+        out_dir_display.trim_end_matches(&['/', '\\'][..])
+    } else {
+        out_dir_display.trim_end_matches('/')
+    };
     for (name, text) in &outputs {
         let path = out_dir_path.join(name);
         let display = format!("{trimmed}/{name}");

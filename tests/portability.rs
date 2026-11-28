@@ -88,10 +88,11 @@ fn plan_trims_trailing_backslash_in_out_dir_refusal() {
     }
     #[cfg(not(windows))]
     {
-        // On POSIX, "out\\" names a literal directory ending in backslash; block its report.json
-        // child with a directory so write_output exercises the trimmed display path.
-        let out_dir = dir.join("out\\");
-        std::fs::create_dir_all(out_dir.join("report.json")).expect("blocking directory stands");
+        // On POSIX, "out\\" names a literal directory ending in backslash; preserve that literal
+        // backslash in the diagnostic while trimming a trailing forward slash on "out/".
+        let out_backslash = dir.join("out\\");
+        std::fs::create_dir_all(out_backslash.join("report.json"))
+            .expect("blocking directory stands");
         let output = Command::new(env!("CARGO_BIN_EXE_greenharvest"))
             .args([
                 "plan",
@@ -107,6 +108,26 @@ fn plan_trims_trailing_backslash_in_out_dir_refusal() {
         assert_eq!(output.status.code(), Some(2));
         assert_eq!(
             String::from_utf8_lossy(&output.stderr),
+            "error: the output at out\\/report.json cannot be written\n"
+        );
+
+        let out_slash = dir.join("out");
+        std::fs::create_dir_all(out_slash.join("report.json")).expect("blocking directory stands");
+        let slash_output = Command::new(env!("CARGO_BIN_EXE_greenharvest"))
+            .args([
+                "plan",
+                "records.json",
+                "--budget-ms",
+                "10",
+                "--out-dir",
+                "out/",
+            ])
+            .current_dir(&dir)
+            .output()
+            .expect("greenharvest runs");
+        assert_eq!(slash_output.status.code(), Some(2));
+        assert_eq!(
+            String::from_utf8_lossy(&slash_output.stderr),
             "error: the output at out/report.json cannot be written\n"
         );
     }
