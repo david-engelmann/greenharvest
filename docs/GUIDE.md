@@ -25,6 +25,24 @@ export PATH="$HOME/.local/bin:$PATH"
 cargo binstall --git https://github.com/david-engelmann/greenharvest greenharvest
 ```
 
+### Windows PowerShell, Completions, Manpage, and Container
+
+On Windows `x86_64` (once `.zip` release archives are attached), run the SHA-256 verifying PowerShell installer, or build the non-root container image and install shell completions and the Unix manual page from a checkout.
+
+```powershell
+irm https://raw.githubusercontent.com/david-engelmann/greenharvest/main/install.ps1 | iex
+```
+
+```sh
+# Shell completions (bash, zsh, fish, powershell) and Unix manpage
+source completions/greenharvest.bash
+man ./man/greenharvest.1
+
+# Reproducible non-root container
+docker build -t greenharvest .
+docker run --rm -v "$PWD:/work:ro" greenharvest --help
+```
+
 ## All Nine CLI Doors
 
 Greenharvest exposes three primary operational doors (`ingest`, `plan`, and `restore`) and six deterministic cross-validation doors for CI verification.

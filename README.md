@@ -13,6 +13,8 @@
   <a href="https://github.com/david-engelmann/greenharvest/tree/main/examples">Examples</a> |
   <a href="https://github.com/david-engelmann/greenharvest/blob/main/docs/ARCHITECTURE.md">Architecture</a> |
   <a href="https://github.com/david-engelmann/greenharvest/blob/main/docs/FORMATS.md">Wire Formats</a> |
+  <a href="https://github.com/david-engelmann/greenharvest/blob/main/docs/PERFORMANCE.md">Performance</a> |
+  <a href="https://david-engelmann.github.io/greenharvest/api/greenharvest/index.html">Rust API</a> |
   <a href="https://github.com/david-engelmann/greenharvest/blob/main/docs/COMPARISON.md">Comparison</a> |
   <a href="https://github.com/david-engelmann/greenharvest/blob/main/docs/FAQ.md">FAQ</a> |
   <a href="https://github.com/david-engelmann/greenharvest/releases">Releases</a>

@@ -1,0 +1,98 @@
+.TH GREENHARVEST 1 "2026-11-28" "greenharvest 0.16.0" "User Commands"
+.SH NAME
+greenharvest \- test suite dieting with an exact rational holdout safety proof
+.SH SYNOPSIS
+.B greenharvest ingest
+.I TABLE ...
+.B \-\-out
+.I OUT
+.br
+.B greenharvest plan
+.I RECORDS
+.B \-\-budget\-ms
+.I BUDGET
+.B \-\-out\-dir
+.I OUT_DIR
+.br
+.B greenharvest restore
+.I REMAINING QUARANTINE
+.B \-\-out
+.I OUT
+.br
+.B greenharvest validate\-ingest
+.I TABLE ... RECORDS
+.br
+.B greenharvest validate\-report
+.I RECORDS REPORT
+.br
+.B greenharvest validate\-quarantine
+.I REPORT QUARANTINE
+.br
+.B greenharvest validate\-remaining
+.I RECORDS REPORT REMAINING
+.br
+.B greenharvest validate\-markdown
+.I REPORT MARKDOWN
+.br
+.B greenharvest validate\-restore
+.I REMAINING QUARANTINE RESTORED
+.SH DESCRIPTION
+.B greenharvest
+is an offline, zero-dependency CLI and library that ranks tests by exact
+arbitrary-precision rational value
+.RI ( weighted_catches / runtime_ms ),
+proposes a suite diet under a positive integer millisecond budget, holds
+back any removal whose quarantine would leave a caught defect with zero
+surviving catchers, and writes a reversible quarantine manifest without
+deleting test files on disk.
+.SH COMMANDS
+.TP
+.B ingest
+Transpose and union one or more sharded
+.B greenharvest\-catch\-table/1
+files into a canonical
+.B suitediet\-records/1
+file, printing uncaught defect diagnostics to standard output.
+.TP
+.B plan
+Rank tests in
+.IR RECORDS ,
+draw the cut line at
+.BR \-\-budget\-ms ,
+hold unique catchers, and emit
+.IR report.json ,
+.IR report.md ,
+.IR quarantine.json ,
+and
+.I remaining.json
+into
+.IR OUT_DIR .
+.TP
+.B restore
+Reconstruct the pre-diet
+.B suitediet\-records/1
+record set in canonical written form from
+.I REMAINING
+and
+.IR QUARANTINE .
+.TP
+.B validate\-*
+Re-derive and verify committed artifacts from first principles in CI.
+.SH EXIT STATUS
+.TP
+.B 0
+Command or validation succeeded.
+.TP
+.B 2
+CLI usage refusal, malformed input, duplicate JSON object key, or validation
+mismatch.
+.SH EXAMPLES
+.nf
+greenharvest plan examples/records.json --budget-ms 600 --out-dir /tmp/gh-plan
+greenharvest validate-report examples/records.json /tmp/gh-plan/report.json
+greenharvest restore /tmp/gh-plan/remaining.json /tmp/gh-plan/quarantine.json --out /tmp/gh-plan/restored.json
+.fi
+.SH SEE ALSO
+https://david-engelmann.github.io/greenharvest/
+.SH AUTHORS
+David Engelmann

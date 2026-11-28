@@ -23,6 +23,12 @@ exclude = [
     ".github/**",
     "deny.toml",
     "install.sh",
+    "install.ps1",
+    "Dockerfile",
+    ".dockerignore",
+    "man/**",
+    "completions/**",
+    "scripts/**",
 ]
 
 [lib]
