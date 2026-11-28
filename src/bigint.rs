@@ -320,6 +320,7 @@ impl BigInt {
         self.sign < 0
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn neg(&self) -> BigInt {
         BigInt {
             sign: -self.sign,
@@ -334,6 +335,7 @@ impl BigInt {
         }
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn add(&self, other: &BigInt) -> BigInt {
         if self.sign == 0 {
             return other.clone();
@@ -361,10 +363,12 @@ impl BigInt {
         }
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn sub(&self, other: &BigInt) -> BigInt {
         self.add(&other.neg())
     }
 
+    #[allow(clippy::should_implement_trait)]
     pub fn mul(&self, other: &BigInt) -> BigInt {
         if self.sign == 0 || other.sign == 0 {
             return BigInt::zero();

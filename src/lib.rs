@@ -1,15 +1,20 @@
-//! Greenharvest ranks tests by measured value and diets a suite
-//! safely.
+//! Greenharvest ranks tests by measured value, proposes a cut line
+//! under a millisecond runtime budget, and manages reversible
+//! quarantine and independent artifact validation without deleting
+//! tests.
 //!
-//! This crate is the Rust port of the Python package of the same
-//! name, standing under the port obligations of the contract.
-//! Slice 1 carries the records reading with its duplicate key
-//! refusal, the ranking on exact rationals, the plan and the
-//! quarantine and the restore, and the report as a document and as
-//! markdown, and it proves each against recorded conformance drawn
-//! from the landed Python. The closing slice rebuilt the command
-//! line in the binary and retired the Python package, and the
-//! recordings stand as the specification from that slice on.
+//! Defect-keyed `greenharvest-catch-table/1` inputs transpose and
+//! merge through `read_catch_table` and `read_catch_tables` into a
+//! normalized `suitediet-records/1` `RecordSet` with strict
+//! duplicate-key refusal. Exact arbitrary-precision `BigInt` and
+//! `Rational` arithmetic ranks each test by weighted defect catches
+//! per millisecond, `build_plan` and `build_quarantine` hold any test
+//! that uniquely catches a defect in the suite while staging cleared
+//! candidates into `suitediet-quarantine/1` and `remaining.json`,
+//! `restore_records` reconstructs the full record set, and the six
+//! validator functions audit reports, markdown summaries, quarantine
+//! packs, remaining suites, restores, and ingested tables against
+//! independent truth.
 
 pub mod bigint;
 pub mod budget;
@@ -28,11 +33,14 @@ pub mod serialize;
 pub mod tables;
 
 pub use budget::parse_budget;
-pub use catchtable::validate_ingest;
+pub use catchtable::{
+    read_catch_table, read_catch_table_text, read_catch_tables, read_catch_tables_text,
+    validate_ingest, CatchTable, CATCH_TABLE_FORMAT,
+};
 pub use errors::GreenharvestError;
 pub use ingest::{
     read_quarantine, read_quarantine_text, read_records, read_records_text, read_remaining,
-    read_remaining_text, Quarantine, RecordSet, TestRecord,
+    read_remaining_text, Quarantine, RecordSet, TestRecord, QUARANTINE_FORMAT, RECORDS_FORMAT,
 };
 pub use jsonvalue::JsonValue;
 pub use plan::{build_plan, Plan, RemovalPack};
@@ -43,5 +51,5 @@ pub use ranking::{derive_catchers, rank_tests, RankedTest};
 pub use render::canonical_text;
 pub use report::{
     markdown_text, read_markdown, read_report, read_report_text, report_document,
-    validate_markdown, validate_remaining, validate_report,
+    validate_markdown, validate_remaining, validate_report, REPORT_FORMAT,
 };

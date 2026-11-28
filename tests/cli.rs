@@ -153,11 +153,12 @@ fn snapshot(root: &Path) -> BTreeMap<String, Vec<u8>> {
             .collect();
         entries.sort();
         for entry in entries {
+            // Normalize Windows path separators to `/` so snapshots match recorded POSIX keys.
             let rel = entry
                 .strip_prefix(base)
                 .expect("an entry stands under the case dir")
                 .to_string_lossy()
-                .into_owned();
+                .replace('\\', "/");
             if entry.is_dir() {
                 out.insert(format!("{rel}/"), Vec::new());
                 walk(base, &entry, out);
@@ -233,6 +234,18 @@ fn run_case(case: &JsonValue) -> Result<(), String> {
     let steps = field(case, "steps")
         .as_list()
         .ok_or_else(|| format!("{label}: the steps stand as a list"))?;
+    // Raw non-UTF-8 byte argv words (`b64` objects) stand only on Unix OS byte vectors.
+    #[cfg(not(unix))]
+    for step in steps {
+        if let Some(words) = field(step, "argv").as_list() {
+            if words
+                .iter()
+                .any(|word| matches!(word, JsonValue::Object(_)))
+            {
+                return Ok(());
+            }
+        }
+    }
     for (index, step) in steps.iter().enumerate() {
         let argv: Vec<OsString> = field(step, "argv")
             .as_list()
@@ -343,6 +356,8 @@ fn test_cli_battery_matches_the_python_record() {
 /// spelled in its refusal by its Python representation, the
 /// surrogate escape of the byte standing in the wording and
 /// never a replacement character.
+// Raw non-UTF-8 byte argv words and `\udcff` surrogate escapes apply only on Unix byte argv.
+#[cfg(unix)]
 #[test]
 fn test_a_budget_word_carrying_a_non_utf8_byte_is_spelled_by_its_representation() {
     let scratch = Scratch::new("budget-byte");
