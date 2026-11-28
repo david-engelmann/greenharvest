@@ -1,0 +1,16 @@
+[book]
+title = "greenharvest Documentation"
+authors = ["David Engelmann"]
+description = "Suite dieting with a safety proof, ranking tests by measured value and shipping every removal with its evidence and a reversible quarantine"
+language = "en"
+src = "src"
+
+[build]
+build-dir = "build"
+create-missing = false
+
+[output.html]
+default-theme = "coal"
+preferred-dark-theme = "ayu"
+site-url = "/greenharvest/"
+git-repository-url = "https://github.com/david-engelmann/greenharvest"

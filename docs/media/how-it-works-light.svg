@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 270" width="960" height="270" role="img" aria-label="How greenharvest diets a test suite safely">
+  <title>How greenharvest ranks tests on exact rationals and blocks unsafe removals</title>
+  <rect width="960" height="270" rx="18" fill="#faf9f6" stroke="#d6d3cd" stroke-width="1.5"/>
+  <text x="26" y="36" fill="#15803d" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="11.5" font-weight="700" letter-spacing="1.1">GREENHARVEST PIPELINE  /  ZERO LOST CATCHES BY CONSTRUCTION</text>
+  <text x="26" y="62" fill="#1c1917" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" font-weight="750">Exact rational value ranking, holdout safety proof, and lossless quarantine restore</text>
+
+  <rect x="24" y="84" width="212" height="162" rx="12" fill="#ffffff" stroke="#d6d3cd" stroke-width="1.3"/>
+  <text x="38" y="108" fill="#15803d" font-family="'SFMono-Regular', ui-monospace, Menlo, monospace" font-size="11" font-weight="700">1. INGEST &amp; UNION</text>
+  <text x="38" y="132" fill="#1c1917" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700">Catch tables to records</text>
+  <text x="38" y="154" fill="#57534e" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+    <tspan x="38" dy="0">Unions sharded mutation or</tspan>
+    <tspan x="38" dy="17">canary tables, refuses</tspan>
+    <tspan x="38" dy="17">duplicate JSON keys, and</tspan>
+    <tspan x="38" dy="17">names uncaught defects</tspan>
+  </text>
+
+  <rect x="257" y="84" width="212" height="162" rx="12" fill="#ffffff" stroke="#d6d3cd" stroke-width="1.3"/>
+  <text x="271" y="108" fill="#15803d" font-family="'SFMono-Regular', ui-monospace, Menlo, monospace" font-size="11" font-weight="700">2. EXACT RANKING</text>
+  <text x="271" y="132" fill="#1c1917" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700">BigInt rational value</text>
+  <text x="271" y="154" fill="#57534e" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+    <tspan x="271" dy="0">Splits shared catches 1/k</tspan>
+    <tspan x="271" dy="17">across catchers and ranks</tspan>
+    <tspan x="271" dy="17">weighted catches per ms</tspan>
+    <tspan x="271" dy="17">with zero float drift</tspan>
+  </text>
+
+  <rect x="490" y="84" width="212" height="162" rx="12" fill="#fffbeb" stroke="#d97706" stroke-width="1.8"/>
+  <text x="504" y="108" fill="#b45309" font-family="'SFMono-Regular', ui-monospace, Menlo, monospace" font-size="11" font-weight="700">3. HOLDOUT SHIELD</text>
+  <text x="504" y="132" fill="#1c1917" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700">Cut line + block proof</text>
+  <text x="504" y="154" fill="#44403c" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+    <tspan x="504" dy="0">Walks below --budget-ms</tspan>
+    <tspan x="504" dy="17">and holds any test whose</tspan>
+    <tspan x="504" dy="17">quarantine would leave a</tspan>
+    <tspan x="504" dy="17">caught defect uncovered</tspan>
+  </text>
+
+  <rect x="723" y="84" width="213" height="162" rx="12" fill="#f0fdf4" stroke="#16a34a" stroke-width="1.8"/>
+  <text x="737" y="108" fill="#15803d" font-family="'SFMono-Regular', ui-monospace, Menlo, monospace" font-size="11" font-weight="700">4. QUARANTINE &amp; RESTORE</text>
+  <text x="737" y="132" fill="#1c1917" font-family="system-ui, -apple-system, sans-serif" font-size="13.5" font-weight="700">Deletes nothing on disk</text>
+  <text x="737" y="154" fill="#44403c" font-family="system-ui, -apple-system, sans-serif" font-size="12">
+    <tspan x="737" dy="0">Emits remaining.json,</tspan>
+    <tspan x="737" dy="17">quarantine.json, and</tspan>
+    <tspan x="737" dy="17">report.md with exact</tspan>
+    <tspan x="737" dy="17">round-trip restore</tspan>
+  </text>
+</svg>
