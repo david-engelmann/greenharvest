@@ -59,25 +59,25 @@ try {
     }
     Invoke-WebRequest -Uri "$BaseUrl/$Archive.sha256" -OutFile $ShaPath -UseBasicParsing
 
-    $RawSha = [string](Get-Content -Path $ShaPath -Raw)
+    $RawSha = [string](Get-Content -LiteralPath $ShaPath -Raw)
     $Expected = ($RawSha.Trim() -split '\s+')[0].ToLowerInvariant()
     if (-not $Expected) {
         throw "greenharvest install error, checksum file $Archive.sha256 is empty"
     }
-    $Actual = (Get-FileHash -Path $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
+    $Actual = (Get-FileHash -LiteralPath $ZipPath -Algorithm SHA256).Hash.ToLowerInvariant()
     if ($Expected -ne $Actual) {
         throw "greenharvest install error, SHA-256 mismatch for $Archive (expected $Expected, got $Actual)"
     }
 
     $ExtractDir = Join-Path $TmpDir "extracted"
-    Expand-Archive -Path $ZipPath -DestinationPath $ExtractDir -Force
+    Expand-Archive -LiteralPath $ZipPath -DestinationPath $ExtractDir -Force
     New-Item -ItemType Directory -Force -Path $InstallDir | Out-Null
     $DestExe = Join-Path $InstallDir $Exe
-    if (Test-Path -Path $DestExe -PathType Container) {
+    if (Test-Path -LiteralPath $DestExe -PathType Container) {
         throw "greenharvest install error, destination $DestExe exists and is a directory"
     }
-    Copy-Item -Path (Join-Path $ExtractDir $Exe) -Destination $DestExe -Force
+    Copy-Item -LiteralPath (Join-Path $ExtractDir $Exe) -Destination $DestExe -Force
     Write-Output "installed $Exe ($Tag, $Target) to $DestExe"
 } finally {
-    Remove-Item -Recurse -Force -Path $TmpDir -ErrorAction SilentlyContinue
+    Remove-Item -Recurse -Force -LiteralPath $TmpDir -ErrorAction SilentlyContinue
 }

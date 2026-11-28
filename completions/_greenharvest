@@ -14,15 +14,33 @@ _greenharvest() {
         'validate-restore:verify restored JSON against remaining and quarantine'
     )
     if (( CURRENT == 2 )); then
-        _describe -t subcommands 'greenharvest subcommand' subcommands
+        if [[ "${words[CURRENT]}" == -* ]]; then
+            _arguments '(-h --help)'{-h,--help}'[print usage]'
+        else
+            _describe -t subcommands 'greenharvest subcommand' subcommands
+        fi
         return 0
     fi
-    _arguments -s \
-        '--out=[output file path]:file:_files' \
-        '--budget-ms=[runtime budget in milliseconds]:milliseconds:' \
-        '--out-dir=[output directory path]:directory:_files -/' \
-        '(-h --help)'{-h,--help}'[print usage]' \
-        '*:file:_files'
+    case "${words[2]}" in
+        plan)
+            _arguments -s \
+                '--budget-ms=[runtime budget in milliseconds]:milliseconds:' \
+                '--out-dir=[output directory path]:directory:_files -/' \
+                '(-h --help)'{-h,--help}'[print usage]' \
+                '*:file:_files'
+            ;;
+        ingest|restore)
+            _arguments -s \
+                '--out=[output file path]:file:_files' \
+                '(-h --help)'{-h,--help}'[print usage]' \
+                '*:file:_files'
+            ;;
+        *)
+            _arguments -s \
+                '(-h --help)'{-h,--help}'[print usage]' \
+                '*:file:_files'
+            ;;
+    esac
 }
 
 _greenharvest "$@"

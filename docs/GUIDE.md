@@ -36,9 +36,12 @@ irm https://raw.githubusercontent.com/david-engelmann/greenharvest/main/install.
 ```sh
 # Shell completions (bash, zsh, fish, powershell) and Unix manpage
 source completions/greenharvest.bash
-man ./man/greenharvest.1
+cp completions/_greenharvest "${fpath[1]}/_greenharvest"  # zsh
+cp completions/greenharvest.fish ~/.config/fish/completions/  # fish
+# In PowerShell profile: . .\completions\greenharvest.ps1
+install -d ~/.local/share/man/man1 && install -m 0644 man/greenharvest.1 ~/.local/share/man/man1/
 
-# Reproducible non-root container
+# Multi-stage non-root container
 docker build -t greenharvest .
 docker run --rm -v "$PWD:/work:ro" greenharvest --help
 ```
