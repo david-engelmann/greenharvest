@@ -25,7 +25,7 @@ Given a strictly positive `--budget-ms` (`>= 1`), Greenharvest walks ranked test
 
 ### 4. Reversible Quarantine and Cross-Validators (`src/quarantine.rs`, `src/report.rs`, `src/render.rs`)
 
-Unblocked removals are written with their full `name`, `runtime_ms`, and `caught` arrays to `quarantine.json` (`suitediet-quarantine/1`) so `greenharvest restore` reconstructs the pre-diet `suitediet-records/1` document byte for byte. Six dedicated validation doors (`validate-ingest`, `validate-report`, `validate-quarantine`, `validate-remaining`, `validate-markdown`, and `validate-restore`) re-derive expected documents from first principles to prevent stale or hand-edited artifacts in CI.
+Unblocked removals are written with their full `name`, `runtime_ms`, and `caught` arrays to `quarantine.json` (`suitediet-quarantine/1`) so `greenharvest restore` reproduces the pre-diet `suitediet-records/1` record set in canonical written form (sorted keys, two-space indentation, and trailing newline). Six dedicated validation doors (`validate-ingest`, `validate-report`, `validate-quarantine`, `validate-remaining`, `validate-markdown`, and `validate-restore`) re-derive expected documents from first principles to prevent stale or hand-edited artifacts in CI.
 
 ## Packaging and Runtime Footprint
 

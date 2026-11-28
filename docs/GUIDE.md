@@ -14,7 +14,7 @@ cargo install --git https://github.com/david-engelmann/greenharvest --locked
 
 ### Prebuilt Release Archives
 
-On Linux and macOS (`x86_64` and `aarch64`), install verified prebuilt archives via `install.sh` or `cargo-binstall` once release assets are attached to a tag (`v0.16.0` and `v0.17.0` onward). Windows `x86_64` `.zip` archives are attached to GitHub Releases.
+On Linux and macOS (`x86_64` and `aarch64`), install checksum-verified prebuilt archives via `install.sh` or download prebuilt archives via `cargo-binstall` once release assets are attached to a tag (`v0.16.0` and `v0.17.0` onward). Windows `x86_64` `.zip` archives are attached to GitHub Releases.
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/david-engelmann/greenharvest/main/install.sh | sh
@@ -82,7 +82,7 @@ During multi-table union ingestion, all shards must name the same `suite`, any t
 
 ### Converting Sub-Millisecond Runner Timings
 
-Greenharvest requires each test's `runtime_ms` and `--budget-ms` to be strictly positive integers (`>= 1`). When converting `pytest --junitxml` or `cargo test` timing exports where fast unit tests report `0.0002s`, clamp floored values with `max(1, round(seconds * 1000))` or express timings in microseconds consistently across both `runtime_ms` and `--budget-ms`.
+Greenharvest requires each test's `runtime_ms` and `--budget-ms` to be strictly positive integers (`>= 1`). When converting `pytest --junitxml` or `cargo test` timing exports where fast unit tests report `0.0002s` or `0.0s`, clamp floored values with `max(1, round(seconds * 1000))` or express timings in microseconds (`max(1, round(seconds * 1_000_000))`) consistently across both `runtime_ms` and `--budget-ms`.
 
 ## Step 2 Planning a Suite Diet
 
@@ -114,7 +114,7 @@ Greenharvest never deletes test files. Instead, check `quarantine.json` into you
 
 ### Pytest Quarantine Hook (`conftest.py`)
 
-Add a collection hook in `conftest.py` that deselects tests listed in `ci/quarantine.json` (`tests` array) unless `RUN_QUARANTINED=1` is set.
+When generating catch tables or `suitediet-records/1` files from `pytest`, record each test's full `pytest` node ID (for example `tests/test_billing.py::test_invoice_rounding`) as its `name` so `quarantine.json` identifies every test uniquely across files. Then add a collection hook in `conftest.py` that matches `item.nodeid` against `ci/quarantine.json` (`tests` array) unless `RUN_QUARANTINED=1` is set, ensuring a retained test in another file that shares a bare function name is never skipped.
 
 ```python
 import json
@@ -132,7 +132,7 @@ def pytest_collection_modifyitems(config, items):
     quarantined = {entry["name"] for entry in data.get("tests", [])}
     keep, deselected = [], []
     for item in items:
-        if item.nodeid in quarantined or item.name in quarantined:
+        if item.nodeid in quarantined:
             deselected.append(item)
         else:
             keep.append(item)
@@ -143,11 +143,13 @@ def pytest_collection_modifyitems(config, items):
 
 ## Step 4 Lossless Restoration
 
-To reverse a quarantine and reconstruct the full `suitediet-records/1` set byte for byte, run `greenharvest restore` and verify with `validate-restore`.
+To reverse a quarantine and reproduce the pre-diet `suitediet-records/1` record set in canonical written form (sorted keys, two-space indentation, and trailing newline), run `greenharvest restore`, verify with `validate-restore`, and remove or empty `ci/quarantine.json` so pull-request runs immediately execute the restored tests again.
 
 ```sh
 greenharvest restore /tmp/gh-plan/remaining.json /tmp/gh-plan/quarantine.json --out /tmp/gh-plan/restored.json
 greenharvest validate-restore /tmp/gh-plan/remaining.json /tmp/gh-plan/quarantine.json /tmp/gh-plan/restored.json
+cp /tmp/gh-plan/restored.json ci/records.json
+rm -f ci/quarantine.json
 ```
 
 Note that `validate-restore` requires at least one test across `remaining.json` and `quarantine.json` so non-empty suites round-trip cleanly.

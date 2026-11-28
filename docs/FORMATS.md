@@ -83,7 +83,7 @@ Reversible quarantine manifest written to `quarantine.json` by `plan` and consum
 
 - `format` must equal `"suitediet-quarantine/1"`.
 - `suite` names the suite string from `records.json`.
-- `tests` preserves the complete `name`, `runtime_ms`, and `caught` record of every quarantined test so `restore` reconstructs the pre-plan `suitediet-records/1` document without loss.
+- `tests` preserves the complete `name`, `runtime_ms`, and `caught` record of every quarantined test so `restore` reproduces the pre-plan `suitediet-records/1` record set in canonical written form (sorted keys, two-space indentation, and trailing newline).
 
 ## 4. `suitediet-report/1`
 

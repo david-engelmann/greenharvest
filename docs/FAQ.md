@@ -2,7 +2,7 @@
 
 ## Does Greenharvest delete test files from my repository?
 
-No. Greenharvest never deletes or modifies source or test files. Every proposed removal is written to `quarantine.json` (`suitediet-quarantine/1`) alongside `remaining.json` (`suitediet-records/1`). Test runners read `quarantine.json` (`tests` list) to skip quarantined tests on fast pull-request jobs, and `greenharvest restore` reconstructs the original record set byte for byte at any time.
+No. Greenharvest never deletes or modifies source or test files. Every proposed removal is written to `quarantine.json` (`suitediet-quarantine/1`) alongside `remaining.json` (`suitediet-records/1`). Test runners read `quarantine.json` (`tests` list) to skip quarantined tests on fast pull-request jobs, and `greenharvest restore` reproduces the pre-diet record set in canonical written form (sorted keys, two-space indentation, and trailing newline) at any time.
 
 ## Why can total runtime in `remaining.json` exceed `--budget-ms`?
 
@@ -22,4 +22,4 @@ The repository was seeded under the working name `suitediet` before being rename
 
 ## How should I handle sub-millisecond unit tests that report `0 ms`?
 
-`suitediet-records/1`, `greenharvest-catch-table/1`, and `--budget-ms` require strictly positive integers (`>= 1`) so value per unit time (`weighted_catches / runtime_ms`) is never division by zero. Clamp sub-millisecond measurements to `1` (`max(1, round(seconds * 1000))`) or scale all durations and `--budget-ms` to microseconds (`round(seconds * 1_000_000)`) consistently.
+`suitediet-records/1`, `greenharvest-catch-table/1`, and `--budget-ms` require strictly positive integers (`>= 1`) so value per unit time (`weighted_catches / runtime_ms`) is never division by zero. Clamp sub-millisecond measurements to `1` (`max(1, round(seconds * 1000))`) or scale all durations and `--budget-ms` to microseconds (`max(1, round(seconds * 1_000_000))`) consistently.

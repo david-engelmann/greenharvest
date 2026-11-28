@@ -49,7 +49,7 @@ Suites grow in one direction forever, because deletion feels riskier than bloat 
 
 ## Install
 
-Install from source with Cargo (Rust `1.65` or newer) or install verified prebuilt archives on Linux and macOS (`x86_64` and `aarch64`) via `install.sh` or `cargo-binstall` once release archives are attached (`v0.16.0` and `v0.17.0` onward, with Windows `.zip` archives on the [Releases](https://github.com/david-engelmann/greenharvest/releases) page).
+Install from source with Cargo (Rust `1.65` or newer), install checksum-verified prebuilt archives on Linux and macOS (`x86_64` and `aarch64`) via `install.sh`, or download prebuilt archives via `cargo-binstall` once release archives are attached (`v0.16.0` and `v0.17.0` onward, with Windows `.zip` archives on the [Releases](https://github.com/david-engelmann/greenharvest/releases) page).
 
 ```sh
 cargo install --git https://github.com/david-engelmann/greenharvest --locked
@@ -63,7 +63,7 @@ cargo binstall --git https://github.com/david-engelmann/greenharvest greenharves
 
 ## Quickstart
 
-Run `greenharvest plan` over `examples/records.json` under a `600` millisecond target budget to emit `report.json`, `report.md`, `quarantine.json`, and `remaining.json`, then restore the full suite record lossless from `remaining.json` and `quarantine.json`.
+Run `greenharvest plan` over `examples/records.json` under a `600` millisecond target budget to emit `report.json`, `report.md`, `quarantine.json`, and `remaining.json`, then restore the pre-diet suite record set in canonical written form from `remaining.json` and `quarantine.json`.
 
 ```sh
 git clone https://github.com/david-engelmann/greenharvest.git
