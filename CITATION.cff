@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use greenharvest in research or engineering benchmarks, please cite this repository."
+title: "greenharvest"
+abstract: "Suite dieting with a safety proof, ranking tests by measured value and shipping every removal with its evidence and a reversible quarantine"
+authors:
+  - family-names: "Engelmann"
+    given-names: "David"
+version: "0.16.0"
+date-released: "2026-11-27"
+license: "MIT"
+repository-code: "https://github.com/david-engelmann/greenharvest"
+url: "https://david-engelmann.github.io/greenharvest/"

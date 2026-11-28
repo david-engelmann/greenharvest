@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 430" width="920" height="430" role="img" aria-label="greenharvest terminal run over synthetic examples">
+  <title>greenharvest terminal showcase ranking tests and holding unique catchers</title>
+  <rect width="920" height="430" rx="16" fill="#faf9f6" stroke="#d6d3cd" stroke-width="1.5"/>
+  <rect width="920" height="38" rx="16" fill="#efede8"/>
+  <rect y="22" width="920" height="16" fill="#efede8"/>
+  <circle cx="22" cy="19" r="6" fill="#ef4444"/>
+  <circle cx="42" cy="19" r="6" fill="#f59e0b"/>
+  <circle cx="62" cy="19" r="6" fill="#22c55e"/>
+  <text x="460" y="23" text-anchor="middle" fill="#57534e" font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="12" font-weight="600">greenharvest plan examples/records.json --budget-ms 600 --out-dir /tmp/gh-plan</text>
+
+  <g font-family="'SFMono-Regular', ui-monospace, Menlo, Consolas, monospace" font-size="12.5">
+    <text x="24" y="68" fill="#15803d" font-weight="700">$</text>
+    <text x="40" y="68" fill="#1c1917">greenharvest plan examples/records.json --budget-ms 600 --out-dir /tmp/gh-plan &amp;&amp; cat /tmp/gh-plan/report.md</text>
+
+    <text x="24" y="98" fill="#b45309" font-weight="700"># suitediet diet report</text>
+    <text x="24" y="120" fill="#44403c">The suite synthetic-suite under a budget of 600 milliseconds. The survivors stand at 465 milliseconds of runtime.</text>
+
+    <text x="24" y="148" fill="#1d4ed8" font-weight="700">Rank  Test          Runtime ms  Weighted catches  Value     Catches  Unique catches</text>
+    <text x="24" y="168" fill="#1c1917">1     test_gamma    45          1.000000          0.022222  1        1</text>
+    <text x="24" y="187" fill="#1c1917">2     test_alpha    120         2.000000          0.016667  3        1</text>
+    <text x="24" y="206" fill="#1c1917">3     test_beta     300         1.000000          0.003333  2        0</text>
+    <line x1="24" y1="216" x2="896" y2="216" stroke="#d97706" stroke-width="1.2" stroke-dasharray="5 4"/>
+    <text x="724" y="212" fill="#b45309" font-size="11">600 ms budget cut line</text>
+    <text x="24" y="233" fill="#92400e">4     test_zeta     240         0.500000          0.002083  1        0</text>
+    <text x="24" y="252" fill="#92400e">5     test_delta    500         1.000000          0.002000  1        1</text>
+    <text x="24" y="271" fill="#64748b">6     test_epsilon  260         0.500000          0.001923  1        0</text>
+    <text x="24" y="290" fill="#64748b">7     test_eta      90          0.000000          0.000000  0        0</text>
+
+    <text x="24" y="320" fill="#15803d">- test_eta is proposed for quarantine.</text>
+    <text x="24" y="340" fill="#15803d">- test_epsilon is proposed for quarantine. Overlap with survivors on d6 via test_zeta.</text>
+    <text x="24" y="360" fill="#b45309">- test_delta is held in the suite. Its removal would lose d5.</text>
+    <text x="24" y="380" fill="#b45309">- test_zeta is held in the suite. Its removal would lose d6 after test_epsilon enters quarantine.</text>
+    <text x="24" y="408" fill="#15803d" font-weight="700">The suite catches 6 defects before the plan and 6 after the proposed removals. The plan loses no defect.</text>
+  </g>
+</svg>
