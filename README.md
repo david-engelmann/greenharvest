@@ -122,7 +122,7 @@ cargo package --locked
 | --- | --- |
 | External crate dependencies | `0` (`std` only) |
 | Minimum Supported Rust Version | `1.65` |
-| Release binary size (`aarch64-apple-darwin`) | `1008.1 KiB` |
+| Release binary size (`x86_64-unknown-linux-gnu`) | `1008.1 KiB` |
 | Ranking arithmetic | Arbitrary-precision `BigInt` rationals |
 | Network calls or file deletions | `0` |
 
