@@ -19,7 +19,8 @@ use std::process::ExitCode;
 use greenharvest::bigint::BigInt;
 use greenharvest::catchtable::{read_catch_tables, validate_ingest};
 use greenharvest::ingest::{
-    quarantine_document, read_quarantine, read_records, read_remaining, records_document,
+    quarantine_document, read_quarantine, read_records, read_remaining, read_restored,
+    records_document,
 };
 use greenharvest::pytext::bytes_text;
 use greenharvest::render::repr_string;
@@ -121,9 +122,11 @@ fn write_stderr(text: &str) {
     let _ = std::io::stderr().write_all(b"\n");
 }
 
-fn write_stdout(text: &str) {
-    let _ = std::io::stdout().write_all(text.as_bytes());
-    let _ = std::io::stdout().write_all(b"\n");
+fn write_stdout(text: &str) -> Result<(), std::io::Error> {
+    let mut stdout = std::io::stdout();
+    stdout.write_all(text.as_bytes())?;
+    stdout.write_all(b"\n")?;
+    stdout.flush()
 }
 
 /// A refusal of the library, printed in the tool's own error
@@ -143,8 +146,12 @@ fn usage_exit(line: &str) -> ExitCode {
 /// A help answer, the usage line standing in place of the
 /// generated help text, at the clean code.
 fn help_exit(line: &str) -> ExitCode {
-    write_stdout(line);
-    ExitCode::SUCCESS
+    match write_stdout(line) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => fail(&format!(
+            "the help line cannot be written to standard output: {error}"
+        )),
+    }
 }
 
 /// Decode bytes the way the Python runtime decodes its argument
@@ -1155,7 +1162,16 @@ fn ingest_door(parse: DoorParse) -> ExitCode {
     }
     let mut stdout = std::io::stdout();
     for defect in &table.uncaught {
-        let _ = writeln!(stdout, "uncaught defect {}", repr_string(defect));
+        if let Err(error) = writeln!(stdout, "uncaught defect {}", repr_string(defect)) {
+            return fail(&format!(
+                "the uncaught defect lines cannot be written to standard output: {error}"
+            ));
+        }
+    }
+    if let Err(error) = stdout.flush() {
+        return fail(&format!(
+            "the uncaught defect lines cannot be written to standard output: {error}"
+        ));
     }
     ExitCode::SUCCESS
 }
@@ -1250,7 +1266,7 @@ fn validate_restore_door(parse: DoorParse) -> ExitCode {
         Ok(quarantine) => quarantine,
         Err(error) => return fail(error.message()),
     };
-    let restored = match read_records(&PathBuf::from(&restored_word.raw)) {
+    let restored = match read_restored(&PathBuf::from(&restored_word.raw)) {
         Ok(restored) => restored,
         Err(error) => return fail(error.message()),
     };

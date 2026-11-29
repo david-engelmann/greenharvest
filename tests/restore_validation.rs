@@ -213,3 +213,54 @@ fn test_an_empty_quarantine_restores_to_the_remaining_set_and_validates() {
     assert!(output.status.success(), "stderr: {}", stderr(&output));
     assert!(output.stdout.is_empty());
 }
+
+/// The empty remaining set, the emptiest suite the
+/// readings accept.
+const EMPTY_REMAINING: &str = r#"{
+  "format": "suitediet-records/1",
+  "suite": "restore validation suite",
+  "tests": []
+}"#;
+
+/// The empty quarantine record standing with it.
+const EMPTY_QUARANTINE: &str = r#"{
+  "format": "suitediet-quarantine/1",
+  "suite": "restore validation suite",
+  "tests": []
+}"#;
+
+#[test]
+fn test_an_empty_pair_round_trips_through_restore_and_validates() {
+    let scratch = Scratch::new("roundtrip");
+    let remaining_path = scratch.write("remaining.json", EMPTY_REMAINING);
+    let quarantine_path = scratch.write("quarantine.json", EMPTY_QUARANTINE);
+    let restored_path = scratch.0.join("restored.json");
+    let restore = Command::new(binary())
+        .arg("restore")
+        .arg(&remaining_path)
+        .arg(&quarantine_path)
+        .arg("--out")
+        .arg(&restored_path)
+        .output()
+        .expect("the door runs");
+    assert!(restore.status.success(), "stderr: {}", stderr(&restore));
+    let restored_text =
+        std::fs::read_to_string(&restored_path).expect("the restored set stands written");
+    let output = validate(&scratch, EMPTY_REMAINING, EMPTY_QUARANTINE, &restored_text);
+    assert!(output.status.success(), "stderr: {}", stderr(&output));
+    assert!(output.stdout.is_empty());
+}
+
+#[test]
+fn test_an_empty_restored_set_against_a_standing_pair_is_refused() {
+    let scratch = Scratch::new("emptiness");
+    let empty_restored =
+        r#"{"format": "suitediet-records/1", "suite": "restore validation suite", "tests": []}"#;
+    let output = validate(&scratch, REMAINING, QUARANTINE, empty_restored);
+    assert_eq!(output.status.code(), Some(2));
+    assert!(
+        stderr(&output).contains(DISAGREEMENT),
+        "{}",
+        stderr(&output)
+    );
+}

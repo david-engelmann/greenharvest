@@ -258,6 +258,14 @@ pub fn read_remaining_text(text: &str) -> Result<RecordSet, GreenharvestError> {
     Ok(RecordSet { suite, tests })
 }
 
+/// Read a restored records document from its text, accepting an
+/// empty tests list as a true reading of a suite the restore
+/// emptied whole.
+pub fn read_restored_text(text: &str) -> Result<RecordSet, GreenharvestError> {
+    let (suite, tests) = read_document(text, RECORDS_FORMAT, "restored records document", true)?;
+    Ok(RecordSet { suite, tests })
+}
+
 /// Read a quarantine record from its text.
 pub fn read_quarantine_text(text: &str) -> Result<Quarantine, GreenharvestError> {
     let (suite, tests) = read_document(text, QUARANTINE_FORMAT, "quarantine record", true)?;
@@ -312,6 +320,12 @@ pub fn read_records(path: &Path) -> Result<RecordSet, GreenharvestError> {
 pub fn read_remaining(path: &Path) -> Result<RecordSet, GreenharvestError> {
     let text = read_file_text(path, "remaining records document")?;
     read_remaining_text(&text)
+}
+
+/// Read a restored records document from a local file.
+pub fn read_restored(path: &Path) -> Result<RecordSet, GreenharvestError> {
+    let text = read_file_text(path, "restored records document")?;
+    read_restored_text(&text)
 }
 
 /// Read a quarantine record from a local file.

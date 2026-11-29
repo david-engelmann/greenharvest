@@ -393,3 +393,62 @@ fn test_a_budget_word_carrying_a_non_utf8_byte_is_spelled_by_its_representation(
         "a refused budget writes nothing"
     );
 }
+
+#[cfg(target_os = "linux")]
+#[test]
+fn test_a_help_line_that_cannot_be_written_refuses() {
+    let full = std::fs::OpenOptions::new()
+        .write(true)
+        .open("/dev/full")
+        .expect("the full device stands");
+    let output = Command::new(binary())
+        .arg("--help")
+        .stdout(std::process::Stdio::from(full))
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(
+        stderr.contains("the help line cannot be written to standard output"),
+        "{stderr}"
+    );
+}
+
+#[cfg(target_os = "linux")]
+#[test]
+fn test_ingest_lines_that_cannot_be_written_refuse() {
+    let scratch = Scratch::new("full");
+    let table = r#"{
+  "format": "greenharvest-catch-table/1",
+  "suite": "probe",
+  "tests": [
+    {"name": "alpha", "runtime_ms": 100},
+    {"name": "beta", "runtime_ms": 50}
+  ],
+  "catches": [
+    {"defect": "d1", "caught_by": ["alpha"]},
+    {"defect": "d9", "caught_by": []}
+  ]
+}"#;
+    let table_path = scratch.root.join("table.json");
+    std::fs::write(&table_path, table).expect("the table is written");
+    let out_path = scratch.root.join("records.json");
+    let full = std::fs::OpenOptions::new()
+        .write(true)
+        .open("/dev/full")
+        .expect("the full device stands");
+    let output = Command::new(binary())
+        .arg("ingest")
+        .arg(&table_path)
+        .arg("--out")
+        .arg(&out_path)
+        .stdout(std::process::Stdio::from(full))
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(2));
+    let stderr = String::from_utf8_lossy(&output.stderr).into_owned();
+    assert!(
+        stderr.contains("the uncaught defect lines cannot be written to standard output"),
+        "{stderr}"
+    );
+}
