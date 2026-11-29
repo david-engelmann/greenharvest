@@ -499,13 +499,7 @@ fn run_policy_plan(tag: &str, extra: &[&str], budget: &str) -> (Scratch, std::pr
     std::fs::write(scratch.root.join("records.json"), POLICY_RECORDS).expect("the records write");
     let mut argv: Vec<&str> = vec!["plan"];
     argv.extend_from_slice(extra);
-    argv.extend_from_slice(&[
-        "records.json",
-        "--budget-ms",
-        budget,
-        "--out-dir",
-        "out",
-    ]);
+    argv.extend_from_slice(&["records.json", "--budget-ms", budget, "--out-dir", "out"]);
     let output = Command::new(binary())
         .args(&argv)
         .current_dir(&scratch.root)
@@ -623,16 +617,29 @@ fn test_a_switch_consumes_no_value() {
 fn test_the_emit_quarantine_list_writes_the_quarantined_names() {
     let (scratch, output) =
         run_policy_plan("emit-list", &["--emit-quarantine-list", "names.txt"], "103");
-    assert_eq!(output.status.code(), Some(0), "stderr: {}", pin_stderr(&output));
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
     let names = std::fs::read_to_string(scratch.root.join("names.txt")).expect("the list reads");
     assert_eq!(names, "test_m200\ntest_m300\n");
 }
 
 #[test]
 fn test_the_emit_quarantine_list_of_an_empty_quarantine_is_empty() {
-    let (scratch, output) =
-        run_policy_plan("emit-empty", &["--emit-quarantine-list", "names.txt"], "10000");
-    assert_eq!(output.status.code(), Some(0), "stderr: {}", pin_stderr(&output));
+    let (scratch, output) = run_policy_plan(
+        "emit-empty",
+        &["--emit-quarantine-list", "names.txt"],
+        "10000",
+    );
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
     let names = std::fs::read_to_string(scratch.root.join("names.txt")).expect("the list reads");
     assert_eq!(names, "");
 }
@@ -650,18 +657,32 @@ fn test_strict_budget_refuses_over_the_budget() {
 #[test]
 fn test_strict_budget_answers_at_the_budget() {
     let (_scratch, output) = run_policy_plan("strict-at", &["--strict-budget"], "104");
-    assert_eq!(output.status.code(), Some(0), "stderr: {}", pin_stderr(&output));
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
 }
 
 #[test]
 fn test_the_plan_without_strict_budget_never_exits_one() {
     let (_scratch, output) = run_policy_plan("strict-absent", &[], "103");
-    assert_eq!(output.status.code(), Some(0), "stderr: {}", pin_stderr(&output));
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
 }
 
 #[test]
 fn test_fail_on_uncaught_exits_one_with_uncaught_defects() {
-    let output = run_table_ingest("uncaught-flag", TABLE_WITH_UNCAUGHT, &["--fail-on-uncaught"]);
+    let output = run_table_ingest(
+        "uncaught-flag",
+        TABLE_WITH_UNCAUGHT,
+        &["--fail-on-uncaught"],
+    );
     assert_eq!(output.status.code(), Some(1));
     assert_eq!(pin_stdout(&output), "uncaught defect 'd9'\n");
 }

@@ -18,11 +18,11 @@ use std::process::ExitCode;
 
 use greenharvest::bigint::BigInt;
 use greenharvest::catchtable::{read_catch_tables, validate_ingest};
-use greenharvest::plan::DISPOSITION_BLOCKED;
 use greenharvest::ingest::{
     quarantine_document, read_quarantine, read_records, read_remaining, read_restored,
     records_document,
 };
+use greenharvest::plan::DISPOSITION_BLOCKED;
 use greenharvest::pytext::bytes_text;
 use greenharvest::render::repr_string;
 use greenharvest::tables::{in_ranges, NON_PRINTABLE_RANGES};
@@ -130,7 +130,6 @@ const HELP_VALIDATE_MARKDOWN: &str = concat!(
     "-V, --version  print the version\n",
     "-h, --help  print this help",
 );
-
 
 /// The code points of the Unicode decimal number category, as
 /// inclusive ranges, generated from the CPython runtime on the
@@ -1386,10 +1385,7 @@ fn plan_door(parse: DoorParse) -> ExitCode {
                 blocked_runtime = blocked_runtime.add(&pack.ranked.record.runtime_ms);
             }
         }
-        if plan
-            .survivor_runtime_ms
-            .add(&blocked_runtime)
-            .cmp(&budget)
+        if plan.survivor_runtime_ms.add(&blocked_runtime).cmp(&budget)
             == std::cmp::Ordering::Greater
         {
             return ExitCode::from(1);
