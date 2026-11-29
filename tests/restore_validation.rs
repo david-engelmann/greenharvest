@@ -254,7 +254,8 @@ fn test_an_empty_pair_round_trips_through_restore_and_validates() {
 #[test]
 fn test_an_empty_restored_set_against_a_standing_pair_is_refused() {
     let scratch = Scratch::new("emptiness");
-    let empty_restored = r#"{"format": "suitediet-records/1", "suite": "restore validation suite", "tests": []}"#;
+    let empty_restored =
+        r#"{"format": "suitediet-records/1", "suite": "restore validation suite", "tests": []}"#;
     let output = validate(&scratch, REMAINING, QUARANTINE, empty_restored);
     assert_eq!(output.status.code(), Some(2));
     assert!(
