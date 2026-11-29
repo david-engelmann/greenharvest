@@ -98,14 +98,11 @@ fn check_fields(
 
 /// Read a catch table document from its text and transpose
 /// it into the record set it makes.
-fn check_test_fields(
-    fields: &[(String, JsonValue)],
-) -> Result<(), GreenharvestError> {
+fn check_test_fields(fields: &[(String, JsonValue)]) -> Result<(), GreenharvestError> {
     let keys: Vec<&str> = fields.iter().map(|(key, _)| key.as_str()).collect();
     let mut sorted_keys = keys.clone();
     sorted_keys.sort();
-    if sorted_keys.as_slice() != TABLE_TEST_FIELDS
-        && sorted_keys.as_slice() != TABLE_TEST_FIELDS_US
+    if sorted_keys.as_slice() != TABLE_TEST_FIELDS && sorted_keys.as_slice() != TABLE_TEST_FIELDS_US
     {
         return Err(GreenharvestError::new(format!(
             "a test entry in the catch table carries fields {} rather than {} or {}",
