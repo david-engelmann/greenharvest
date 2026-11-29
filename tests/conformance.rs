@@ -359,10 +359,10 @@ fn budget_cases() {
 fn amended_door_stderr(name: &str) -> Option<&'static str> {
     match name {
         "no arguments shows the usage lines" => Some(
-            "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\n",
+            "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown,completions} ...\n",
         ),
         "an unknown command shows the usage lines" => Some(
-            "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\n",
+            "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown,completions} ...\n",
         ),
         "plan without its flags shows the usage lines" => {
             Some("usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR\n")
