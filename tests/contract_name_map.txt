@@ -163,3 +163,4 @@ test_the_plan_without_strict_budget_never_exits_one rust-test tests/cli.rs
 test_fail_on_uncaught_exits_one_with_uncaught_defects rust-test tests/cli.rs
 test_fail_on_uncaught_answers_zero_when_all_defects_are_caught rust-test tests/cli.rs
 test_ingest_without_the_flag_answers_zero_with_uncaught_defects rust-test tests/cli.rs
+test_the_version_prefix_answers re-expressed tests/cli.rs test_the_version_prefix_refuses
