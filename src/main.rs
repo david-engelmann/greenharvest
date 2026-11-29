@@ -22,6 +22,7 @@ use greenharvest::ingest::{
     quarantine_document, read_quarantine, read_records, read_remaining, read_restored,
     records_document,
 };
+use greenharvest::plan::DISPOSITION_BLOCKED;
 use greenharvest::pytext::bytes_text;
 use greenharvest::render::repr_string;
 use greenharvest::tables::{in_ranges, NON_PRINTABLE_RANGES};
@@ -44,6 +45,91 @@ const USAGE_VALIDATE_RESTORE: &str =
 const USAGE_VALIDATE_REMAINING: &str =
     "usage: greenharvest validate-remaining RECORDS REPORT REMAINING";
 const USAGE_VALIDATE_MARKDOWN: &str = "usage: greenharvest validate-markdown REPORT MARKDOWN";
+
+const HELP_TOP: &str = concat!(
+    "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\n",
+    "plan  plan removals under a runtime budget and write the report, the quarantine, and the remaining records\n",
+    "restore  rebuild the whole record set from the remaining records and the quarantine record\n",
+    "ingest  merge catch tables into a record set and name the defects no test catches\n",
+    "validate-report  check a report against the records it was planned from\n",
+    "validate-quarantine  check a quarantine record against the report that cleared it\n",
+    "validate-ingest  check catch tables against the records they merge into\n",
+    "validate-restore  check a restored record set against the remaining records and the quarantine record\n",
+    "validate-remaining  check a remaining record set against the records and the report\n",
+    "validate-markdown  check a markdown report against the report document it renders\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_PLAN: &str = concat!(
+    "usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR\n",
+    "plan removals under a runtime budget and write the report, the quarantine, and the remaining records\n",
+    "--budget-ms BUDGET  the runtime budget in whole milliseconds\n",
+    "--out-dir OUT_DIR  the directory the outputs are written to\n",
+    "--emit-quarantine-list PATH  write the quarantined test names, one per line, to the path\n",
+    "--strict-budget  exit 1 when the surviving and blocked runtime together exceed the budget\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_RESTORE: &str = concat!(
+    "usage: greenharvest restore REMAINING QUARANTINE --out OUT\n",
+    "rebuild the whole record set from the remaining records and the quarantine record\n",
+    "--out OUT  the file the restored record set is written to\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_INGEST: &str = concat!(
+    "usage: greenharvest ingest TABLE ... --out OUT\n",
+    "merge catch tables into a record set and name the defects no test catches\n",
+    "--out OUT  the file the merged record set is written to\n",
+    "--fail-on-uncaught  exit 1 when a defect stands uncaught by every test\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_VALIDATE_REPORT: &str = concat!(
+    "usage: greenharvest validate-report RECORDS REPORT\n",
+    "check a report against the records it was planned from\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_VALIDATE_QUARANTINE: &str = concat!(
+    "usage: greenharvest validate-quarantine REPORT QUARANTINE\n",
+    "check a quarantine record against the report that cleared it\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_VALIDATE_INGEST: &str = concat!(
+    "usage: greenharvest validate-ingest TABLE ... RECORDS\n",
+    "check catch tables against the records they merge into\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_VALIDATE_RESTORE: &str = concat!(
+    "usage: greenharvest validate-restore REMAINING QUARANTINE RESTORED\n",
+    "check a restored record set against the remaining records and the quarantine record\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_VALIDATE_REMAINING: &str = concat!(
+    "usage: greenharvest validate-remaining RECORDS REPORT REMAINING\n",
+    "check a remaining record set against the records and the report\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_VALIDATE_MARKDOWN: &str = concat!(
+    "usage: greenharvest validate-markdown REPORT MARKDOWN\n",
+    "check a markdown report against the report document it renders\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
 
 /// The code points of the Unicode decimal number category, as
 /// inclusive ranges, generated from the CPython runtime on the
@@ -150,6 +236,18 @@ fn help_exit(line: &str) -> ExitCode {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => fail(&format!(
             "the help line cannot be written to standard output: {error}"
+        )),
+    }
+}
+
+/// The version answer, the binary's name standing with the
+/// crate version the build carries from its own metadata, at
+/// the clean code.
+fn version_exit() -> ExitCode {
+    match write_stdout(&format!("greenharvest {}", env!("CARGO_PKG_VERSION"))) {
+        Ok(()) => ExitCode::SUCCESS,
+        Err(error) => fail(&format!(
+            "the version line cannot be written to standard output: {error}"
         )),
     }
 }
@@ -352,9 +450,13 @@ fn repr_units(units: &[u32]) -> String {
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum FlagId {
     Help,
+    Version,
     BudgetMs,
     OutDir,
     Out,
+    EmitQuarantineList,
+    StrictBudget,
+    FailOnUncaught,
 }
 
 #[derive(Clone, Copy)]
@@ -380,6 +482,14 @@ const TOP_SPEC: Spec = Spec {
             text: "--help",
             flag: FlagId::Help,
         },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
+        },
     ],
     positional_count: 1,
     positional_more: false,
@@ -397,12 +507,28 @@ const PLAN_SPEC: Spec = Spec {
             flag: FlagId::Help,
         },
         OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
             text: "--budget-ms",
             flag: FlagId::BudgetMs,
         },
         OptionSpec {
             text: "--out-dir",
             flag: FlagId::OutDir,
+        },
+        OptionSpec {
+            text: "--emit-quarantine-list",
+            flag: FlagId::EmitQuarantineList,
+        },
+        OptionSpec {
+            text: "--strict-budget",
+            flag: FlagId::StrictBudget,
         },
     ],
     positional_count: 1,
@@ -419,6 +545,14 @@ const RESTORE_SPEC: Spec = Spec {
         OptionSpec {
             text: "--help",
             flag: FlagId::Help,
+        },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
         },
         OptionSpec {
             text: "--out",
@@ -440,6 +574,14 @@ const VALIDATE_REPORT_SPEC: Spec = Spec {
             text: "--help",
             flag: FlagId::Help,
         },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
+        },
     ],
     positional_count: 2,
     positional_more: false,
@@ -455,6 +597,14 @@ const VALIDATE_QUARANTINE_SPEC: Spec = Spec {
         OptionSpec {
             text: "--help",
             flag: FlagId::Help,
+        },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
         },
     ],
     positional_count: 2,
@@ -472,6 +622,14 @@ const VALIDATE_RESTORE_SPEC: Spec = Spec {
             text: "--help",
             flag: FlagId::Help,
         },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
+        },
     ],
     positional_count: 3,
     positional_more: false,
@@ -487,6 +645,14 @@ const VALIDATE_REMAINING_SPEC: Spec = Spec {
         OptionSpec {
             text: "--help",
             flag: FlagId::Help,
+        },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
         },
     ],
     positional_count: 3,
@@ -504,6 +670,14 @@ const VALIDATE_MARKDOWN_SPEC: Spec = Spec {
             text: "--help",
             flag: FlagId::Help,
         },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
+        },
     ],
     positional_count: 2,
     positional_more: false,
@@ -519,6 +693,14 @@ const VALIDATE_INGEST_SPEC: Spec = Spec {
         OptionSpec {
             text: "--help",
             flag: FlagId::Help,
+        },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
         },
     ],
     positional_count: 2,
@@ -537,8 +719,20 @@ const INGEST_SPEC: Spec = Spec {
             flag: FlagId::Help,
         },
         OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
             text: "--out",
             flag: FlagId::Out,
+        },
+        OptionSpec {
+            text: "--fail-on-uncaught",
+            flag: FlagId::FailOnUncaught,
         },
     ],
     positional_count: 1,
@@ -564,6 +758,17 @@ enum Class {
     /// The help option heading a cluster whose tail opens
     /// with a prefix character, refused when consumed.
     HelpClusterValued,
+    /// The version option with no explicit argument standing.
+    VersionPlain,
+    /// The version option with an explicit argument standing,
+    /// refused when the word is consumed.
+    VersionValued,
+    /// A switch, a flag that takes no value, recorded in the
+    /// parse and consuming no word after it.
+    Switch(FlagId),
+    /// A switch carrying an explicit argument, refused when
+    /// the word is consumed.
+    SwitchValued,
     /// A flag that takes a value, with the value bytes where
     /// the word carries them after an equals sign.
     ValueFlag(FlagId, Option<Vec<u8>>),
@@ -616,6 +821,8 @@ fn classify(word: &Word, spec: &Spec) -> Result<Class, ()> {
         if word.units == option_units(option.text) {
             return Ok(match option.flag {
                 FlagId::Help => Class::HelpPlain,
+                FlagId::Version => Class::VersionPlain,
+                FlagId::StrictBudget | FlagId::FailOnUncaught => Class::Switch(option.flag),
                 flag => Class::ValueFlag(flag, None),
             });
         }
@@ -630,6 +837,8 @@ fn classify(word: &Word, spec: &Spec) -> Result<Class, ()> {
             if head == option_units(option.text).as_slice() {
                 return Ok(match option.flag {
                     FlagId::Help => Class::HelpValued,
+                    FlagId::Version => Class::VersionValued,
+                    FlagId::StrictBudget | FlagId::FailOnUncaught => Class::SwitchValued,
                     flag => Class::ValueFlag(flag, Some(explicit_bytes(word))),
                 });
             }
@@ -644,6 +853,14 @@ fn classify(word: &Word, spec: &Spec) -> Result<Class, ()> {
         let mut matches = 0;
         for option in spec.options {
             if !option.text.starts_with("--") {
+                continue;
+            }
+            if option.flag == FlagId::Version {
+                // The version spellings stand outside the prefix
+                // reading, so a prefix that reaches only them
+                // reads as an unknown word and the bare double
+                // dash keeps the valued help reading the
+                // recordings state.
                 continue;
             }
             let standing = option_units(option.text);
@@ -665,6 +882,20 @@ fn classify(word: &Word, spec: &Spec) -> Result<Class, ()> {
                         Class::HelpValued
                     } else {
                         Class::HelpPlain
+                    }
+                }
+                FlagId::Version => {
+                    if equals.is_some() {
+                        Class::VersionValued
+                    } else {
+                        Class::VersionPlain
+                    }
+                }
+                FlagId::StrictBudget | FlagId::FailOnUncaught => {
+                    if equals.is_some() {
+                        Class::SwitchValued
+                    } else {
+                        Class::Switch(flag)
                     }
                 }
                 flag => Class::ValueFlag(
@@ -796,6 +1027,7 @@ struct DoorParse {
 enum DoorOutcome {
     Parsed(DoorParse),
     Help,
+    Version,
     Usage,
 }
 
@@ -889,6 +1121,16 @@ fn parse_door(words: &[Word], spec: &Spec) -> DoorOutcome {
             }
             Some(Class::HelpPlain) | Some(Class::HelpCluster) => return DoorOutcome::Help,
             Some(Class::HelpValued) | Some(Class::HelpClusterValued) => return DoorOutcome::Usage,
+            Some(Class::VersionPlain) => return DoorOutcome::Version,
+            Some(Class::VersionValued) => return DoorOutcome::Usage,
+            Some(Class::Switch(flag)) => {
+                let flag = *flag;
+                if !parse.seen.contains(&flag) {
+                    parse.seen.push(flag);
+                }
+                start += 1;
+            }
+            Some(Class::SwitchValued) => return DoorOutcome::Usage,
             Some(Class::ValueFlag(flag, explicit)) => {
                 let flag = *flag;
                 if !parse.seen.contains(&flag) {
@@ -950,6 +1192,20 @@ impl Door {
             Door::ValidateRestore => &VALIDATE_RESTORE_SPEC,
             Door::ValidateRemaining => &VALIDATE_REMAINING_SPEC,
             Door::ValidateMarkdown => &VALIDATE_MARKDOWN_SPEC,
+        }
+    }
+
+    fn help(&self) -> &'static str {
+        match self {
+            Door::Plan => HELP_PLAN,
+            Door::Restore => HELP_RESTORE,
+            Door::Ingest => HELP_INGEST,
+            Door::ValidateReport => HELP_VALIDATE_REPORT,
+            Door::ValidateQuarantine => HELP_VALIDATE_QUARANTINE,
+            Door::ValidateIngest => HELP_VALIDATE_INGEST,
+            Door::ValidateRestore => HELP_VALIDATE_RESTORE,
+            Door::ValidateRemaining => HELP_VALIDATE_REMAINING,
+            Door::ValidateMarkdown => HELP_VALIDATE_MARKDOWN,
         }
     }
 
@@ -1104,6 +1360,37 @@ fn plan_door(parse: DoorParse) -> ExitCode {
             return code;
         }
     }
+    let list_word = parse
+        .flags
+        .iter()
+        .rev()
+        .find(|(flag, _)| *flag == FlagId::EmitQuarantineList)
+        .map(|(_, word)| word);
+    if let Some(list_word) = list_word {
+        let mut names = String::new();
+        for test in &quarantine.tests {
+            names.push_str(&test.name);
+            names.push('\n');
+        }
+        let list_path = PathBuf::from(&list_word.raw);
+        let list_display = bytes_text(&list_word.bytes);
+        if let Err(code) = write_output(&list_path, &list_display, &names) {
+            return code;
+        }
+    }
+    if parse.seen.contains(&FlagId::StrictBudget) {
+        let mut blocked_runtime = BigInt::zero();
+        for pack in &plan.packs {
+            if pack.disposition == DISPOSITION_BLOCKED {
+                blocked_runtime = blocked_runtime.add(&pack.ranked.record.runtime_ms);
+            }
+        }
+        if plan.survivor_runtime_ms.add(&blocked_runtime).cmp(&budget)
+            == std::cmp::Ordering::Greater
+        {
+            return ExitCode::from(1);
+        }
+    }
     ExitCode::SUCCESS
 }
 
@@ -1172,6 +1459,9 @@ fn ingest_door(parse: DoorParse) -> ExitCode {
         return fail(&format!(
             "the uncaught defect lines cannot be written to standard output: {error}"
         ));
+    }
+    if parse.seen.contains(&FlagId::FailOnUncaught) && !table.uncaught.is_empty() {
+        return ExitCode::from(1);
     }
     ExitCode::SUCCESS
 }
@@ -1391,9 +1681,15 @@ fn entry() -> ExitCode {
                 start += 1;
             }
             Some(Class::HelpPlain) | Some(Class::HelpCluster) => {
-                return help_exit(USAGE_TOP);
+                return help_exit(HELP_TOP);
             }
             Some(Class::HelpValued) | Some(Class::HelpClusterValued) => {
+                return usage_exit(USAGE_TOP);
+            }
+            Some(Class::VersionPlain) => {
+                return version_exit();
+            }
+            Some(Class::VersionValued) => {
                 return usage_exit(USAGE_TOP);
             }
             _ => unreachable!("the top parser carries no value flags"),
@@ -1412,7 +1708,8 @@ fn entry() -> ExitCode {
         return usage_exit(USAGE_TOP);
     };
     match outcome {
-        DoorOutcome::Help => help_exit(door.usage()),
+        DoorOutcome::Help => help_exit(door.help()),
+        DoorOutcome::Version => version_exit(),
         DoorOutcome::Usage => usage_exit(door.usage()),
         DoorOutcome::Parsed(parse) => {
             if !extras_top.is_empty() || !parse.extras.is_empty() {

@@ -45,6 +45,19 @@ fn usage_line(marker: &str) -> &'static str {
     }
 }
 
+const HELP_TOP: &str = "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\nplan  plan removals under a runtime budget and write the report, the quarantine, and the remaining records\nrestore  rebuild the whole record set from the remaining records and the quarantine record\ningest  merge catch tables into a record set and name the defects no test catches\nvalidate-report  check a report against the records it was planned from\nvalidate-quarantine  check a quarantine record against the report that cleared it\nvalidate-ingest  check catch tables against the records they merge into\nvalidate-restore  check a restored record set against the remaining records and the quarantine record\nvalidate-remaining  check a remaining record set against the records and the report\nvalidate-markdown  check a markdown report against the report document it renders\n-V, --version  print the version\n-h, --help  print this help\n";
+const HELP_PLAN: &str = "usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR\nplan removals under a runtime budget and write the report, the quarantine, and the remaining records\n--budget-ms BUDGET  the runtime budget in whole milliseconds\n--out-dir OUT_DIR  the directory the outputs are written to\n--emit-quarantine-list PATH  write the quarantined test names, one per line, to the path\n--strict-budget  exit 1 when the surviving and blocked runtime together exceed the budget\n-V, --version  print the version\n-h, --help  print this help\n";
+const HELP_RESTORE: &str = "usage: greenharvest restore REMAINING QUARANTINE --out OUT\nrebuild the whole record set from the remaining records and the quarantine record\n--out OUT  the file the restored record set is written to\n-V, --version  print the version\n-h, --help  print this help\n";
+
+fn help_line(marker: &str) -> &'static str {
+    match marker {
+        "top" => HELP_TOP,
+        "plan" => HELP_PLAN,
+        "restore" => HELP_RESTORE,
+        _ => panic!("a usage marker names a parser, not {marker}"),
+    }
+}
+
 fn binary() -> PathBuf {
     PathBuf::from(env!("CARGO_BIN_EXE_greenharvest"))
 }
@@ -190,11 +203,21 @@ fn expected_snapshot(case: &JsonValue) -> BTreeMap<String, Vec<u8>> {
 }
 
 /// The expected stream bytes of one step, the recorded text or
-/// the usage line of the parser the recording names.
+/// the line of the parser the recording names, the help text
+/// where a null standard output stands at the clean code and
+/// the usage line everywhere else.
 fn expected_stream(expect: &JsonValue, stream: &str) -> Vec<u8> {
     match field(expect, stream) {
         JsonValue::Text(text) => text.clone().into_bytes(),
-        JsonValue::Null => usage_line(field_text(expect, "usage")).as_bytes().to_vec(),
+        JsonValue::Null => {
+            let marker = field_text(expect, "usage");
+            let clean_exit = matches!(field(expect, "exit"), JsonValue::Int(0));
+            if stream == "stdout" && clean_exit {
+                help_line(marker).as_bytes().to_vec()
+            } else {
+                usage_line(marker).as_bytes().to_vec()
+            }
+        }
         _ => panic!("a stream stands as text or as a usage marker"),
     }
 }
@@ -451,4 +474,229 @@ fn test_ingest_lines_that_cannot_be_written_refuse() {
         stderr.contains("the uncaught defect lines cannot be written to standard output"),
         "{stderr}"
     );
+}
+
+fn pin_stdout(output: &std::process::Output) -> String {
+    String::from_utf8_lossy(&output.stdout).into_owned()
+}
+
+fn pin_stderr(output: &std::process::Output) -> String {
+    String::from_utf8_lossy(&output.stderr).into_owned()
+}
+
+const HELP_TOP_TEXT: &str = "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\nplan  plan removals under a runtime budget and write the report, the quarantine, and the remaining records\nrestore  rebuild the whole record set from the remaining records and the quarantine record\ningest  merge catch tables into a record set and name the defects no test catches\nvalidate-report  check a report against the records it was planned from\nvalidate-quarantine  check a quarantine record against the report that cleared it\nvalidate-ingest  check catch tables against the records they merge into\nvalidate-restore  check a restored record set against the remaining records and the quarantine record\nvalidate-remaining  check a remaining record set against the records and the report\nvalidate-markdown  check a markdown report against the report document it renders\n-V, --version  print the version\n-h, --help  print this help\n";
+const HELP_PLAN_TEXT: &str = "usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR\nplan removals under a runtime budget and write the report, the quarantine, and the remaining records\n--budget-ms BUDGET  the runtime budget in whole milliseconds\n--out-dir OUT_DIR  the directory the outputs are written to\n--emit-quarantine-list PATH  write the quarantined test names, one per line, to the path\n--strict-budget  exit 1 when the surviving and blocked runtime together exceed the budget\n-V, --version  print the version\n-h, --help  print this help\n";
+const HELP_RESTORE_TEXT: &str = "usage: greenharvest restore REMAINING QUARANTINE --out OUT\nrebuild the whole record set from the remaining records and the quarantine record\n--out OUT  the file the restored record set is written to\n-V, --version  print the version\n-h, --help  print this help\n";
+
+const POLICY_RECORDS: &str = r#"{"format": "suitediet-records/1", "suite": "policy suite", "tests": [{"name": "test_m100", "runtime_ms": 100, "caught": ["d1"]}, {"name": "test_m200", "runtime_ms": 200, "caught": ["d1"]}, {"name": "test_m300", "runtime_ms": 300, "caught": ["d1"]}, {"name": "test_solo", "runtime_ms": 4, "caught": ["d9"]}]}"#;
+
+const TABLE_WITH_UNCAUGHT: &str = r#"{"format": "greenharvest-catch-table/1", "suite": "policy table", "tests": [{"name": "alpha", "runtime_ms": 100}, {"name": "beta", "runtime_ms": 50}], "catches": [{"defect": "d1", "caught_by": ["alpha"]}, {"defect": "d9", "caught_by": []}]}"#;
+
+const TABLE_ALL_CAUGHT: &str = r#"{"format": "greenharvest-catch-table/1", "suite": "policy table", "tests": [{"name": "alpha", "runtime_ms": 100}, {"name": "beta", "runtime_ms": 50}], "catches": [{"defect": "d1", "caught_by": ["alpha"]}, {"defect": "d9", "caught_by": ["beta"]}]}"#;
+
+fn run_policy_plan(tag: &str, extra: &[&str], budget: &str) -> (Scratch, std::process::Output) {
+    let scratch = Scratch::new(tag);
+    std::fs::write(scratch.root.join("records.json"), POLICY_RECORDS).expect("the records write");
+    let mut argv: Vec<&str> = vec!["plan"];
+    argv.extend_from_slice(extra);
+    argv.extend_from_slice(&["records.json", "--budget-ms", budget, "--out-dir", "out"]);
+    let output = Command::new(binary())
+        .args(&argv)
+        .current_dir(&scratch.root)
+        .output()
+        .expect("the binary runs");
+    (scratch, output)
+}
+
+fn run_table_ingest(tag: &str, table: &str, extra: &[&str]) -> std::process::Output {
+    let scratch = Scratch::new(tag);
+    std::fs::write(scratch.root.join("table.json"), table).expect("the table writes");
+    let mut argv: Vec<&str> = vec!["ingest"];
+    argv.extend_from_slice(extra);
+    argv.extend_from_slice(&["table.json", "--out", "merged.json"]);
+    Command::new(binary())
+        .args(&argv)
+        .current_dir(&scratch.root)
+        .output()
+        .expect("the binary runs")
+}
+
+#[test]
+fn test_the_version_flag_answers_at_the_top() {
+    let expected = format!("greenharvest {}\n", env!("CARGO_PKG_VERSION"));
+    for spelling in ["--version", "-V"] {
+        let output = Command::new(binary())
+            .args([spelling])
+            .output()
+            .expect("the binary runs");
+        assert_eq!(output.status.code(), Some(0), "spelling {spelling}");
+        assert_eq!(pin_stdout(&output), expected, "spelling {spelling}");
+    }
+}
+
+#[test]
+fn test_the_version_flag_answers_at_a_door() {
+    let output = Command::new(binary())
+        .args(["plan", "--version"])
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(
+        pin_stdout(&output),
+        format!("greenharvest {}\n", env!("CARGO_PKG_VERSION"))
+    );
+}
+
+#[test]
+fn test_the_version_prefix_refuses() {
+    let output = Command::new(binary())
+        .args(["--ver"])
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_TOP);
+}
+
+#[test]
+fn test_a_valued_version_flag_refuses() {
+    let output = Command::new(binary())
+        .args(["--version=1"])
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_TOP);
+}
+
+#[test]
+fn test_the_top_help_describes_every_door() {
+    let output = Command::new(binary())
+        .args(["--help"])
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(pin_stdout(&output), HELP_TOP_TEXT);
+}
+
+#[test]
+fn test_the_plan_help_describes_its_flags() {
+    let output = Command::new(binary())
+        .args(["plan", "--help"])
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(pin_stdout(&output), HELP_PLAN_TEXT);
+}
+
+#[test]
+fn test_the_restore_help_describes_its_flag() {
+    let output = Command::new(binary())
+        .args(["restore", "--help"])
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(pin_stdout(&output), HELP_RESTORE_TEXT);
+}
+
+#[test]
+fn test_a_switch_with_an_equals_value_refuses() {
+    let output = Command::new(binary())
+        .args(["plan", "--strict-budget=1"])
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_PLAN);
+}
+
+#[test]
+fn test_a_switch_consumes_no_value() {
+    let (_scratch, output) = run_policy_plan("switch-position", &["--strict-budget"], "103");
+    assert_eq!(output.status.code(), Some(1));
+}
+
+#[test]
+fn test_the_emit_quarantine_list_writes_the_quarantined_names() {
+    let (scratch, output) =
+        run_policy_plan("emit-list", &["--emit-quarantine-list", "names.txt"], "103");
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+    let names = std::fs::read_to_string(scratch.root.join("names.txt")).expect("the list reads");
+    assert_eq!(names, "test_m200\ntest_m300\n");
+}
+
+#[test]
+fn test_the_emit_quarantine_list_of_an_empty_quarantine_is_empty() {
+    let (scratch, output) = run_policy_plan(
+        "emit-empty",
+        &["--emit-quarantine-list", "names.txt"],
+        "10000",
+    );
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+    let names = std::fs::read_to_string(scratch.root.join("names.txt")).expect("the list reads");
+    assert_eq!(names, "");
+}
+
+#[test]
+fn test_strict_budget_refuses_over_the_budget() {
+    let (scratch, output) = run_policy_plan("strict-over", &["--strict-budget"], "103");
+    assert_eq!(output.status.code(), Some(1));
+    assert!(
+        scratch.root.join("out").join("report.json").exists(),
+        "the outputs stand written ahead of the policy exit"
+    );
+}
+
+#[test]
+fn test_strict_budget_answers_at_the_budget() {
+    let (_scratch, output) = run_policy_plan("strict-at", &["--strict-budget"], "104");
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+}
+
+#[test]
+fn test_the_plan_without_strict_budget_never_exits_one() {
+    let (_scratch, output) = run_policy_plan("strict-absent", &[], "103");
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+}
+
+#[test]
+fn test_fail_on_uncaught_exits_one_with_uncaught_defects() {
+    let output = run_table_ingest(
+        "uncaught-flag",
+        TABLE_WITH_UNCAUGHT,
+        &["--fail-on-uncaught"],
+    );
+    assert_eq!(output.status.code(), Some(1));
+    assert_eq!(pin_stdout(&output), "uncaught defect 'd9'\n");
+}
+
+#[test]
+fn test_fail_on_uncaught_answers_zero_when_all_defects_are_caught() {
+    let output = run_table_ingest("caught-flag", TABLE_ALL_CAUGHT, &["--fail-on-uncaught"]);
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(pin_stdout(&output), "");
+}
+
+#[test]
+fn test_ingest_without_the_flag_answers_zero_with_uncaught_defects() {
+    let output = run_table_ingest("uncaught-plain", TABLE_WITH_UNCAUGHT, &[]);
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(pin_stdout(&output), "uncaught defect 'd9'\n");
 }
