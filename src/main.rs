@@ -1755,7 +1755,7 @@ fn completions_script(shell: &str) -> String {
             out.push_str("    fi\n");
             out.push_str("    case \"${COMP_WORDS[1]}\" in\n");
             for door in DOORS_ALL {
-                let words = if door == Door::Completions {
+                let words = if door.name() == "completions" {
                     shell_names.clone()
                 } else {
                     door_options(door, " ")
@@ -1781,7 +1781,7 @@ fn completions_script(shell: &str) -> String {
             out.push_str("    fi\n");
             out.push_str("    case \"$words[2]\" in\n");
             for door in DOORS_ALL {
-                let words = if door == Door::Completions {
+                let words = if door.name() == "completions" {
                     shell_names.clone()
                 } else {
                     door_options(door, " ")
@@ -1807,7 +1807,7 @@ fn completions_script(shell: &str) -> String {
                     door.name(),
                     fish_options(door)
                 ));
-                if door == Door::Completions {
+                if door.name() == "completions" {
                     out.push_str(&format!(
                         "complete -c greenharvest -n \"__fish_seen_subcommand_from completions\" -a \"{shell_names}\"\n"
                     ));
@@ -1836,7 +1836,7 @@ fn completions_script(shell: &str) -> String {
             out.push_str("    }\n");
             out.push_str("    switch ($elements[1].Value) {\n");
             for door in DOORS_ALL {
-                if door == Door::Completions {
+                if door.name() == "completions" {
                     out.push_str(&format!(
                         "        'completions' {{ @({}){} }}\n",
                         quoted_words(SHELLS.to_vec()),
