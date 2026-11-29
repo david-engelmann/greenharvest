@@ -19,6 +19,7 @@ pub const QUARANTINE_FORMAT: &str = "suitediet-quarantine/1";
 
 const DOCUMENT_FIELDS: [&str; 3] = ["format", "suite", "tests"];
 const RECORD_FIELDS: [&str; 3] = ["caught", "name", "runtime_ms"];
+const RECORD_FIELDS_US: [&str; 3] = ["caught", "name", "runtime_us"];
 
 /// One measured test record, held in the normalised form with its
 /// caught list sorted.
@@ -115,11 +116,14 @@ fn read_test_records(
         let keys: Vec<&str> = fields.iter().map(|(key, _)| key.as_str()).collect();
         let mut sorted_keys = keys.clone();
         sorted_keys.sort();
-        if sorted_keys.as_slice() != &RECORD_FIELDS[..] {
+        if sorted_keys.as_slice() != &RECORD_FIELDS[..]
+            && sorted_keys.as_slice() != &RECORD_FIELDS_US[..]
+        {
             return Err(GreenharvestError::new(format!(
-                "a test record in the {what} carries fields {} rather than {}",
+                "a test record in the {what} carries fields {} rather than {} or {}",
                 fields_spelling(&keys),
                 expected_fields_spelling(&RECORD_FIELDS),
+                expected_fields_spelling(&RECORD_FIELDS_US),
             )));
         }
         let name = match entry.get("name") {
@@ -136,22 +140,44 @@ fn read_test_records(
             )));
         }
         seen_names.push(name.clone());
-        let runtime = match entry.get("runtime_ms") {
+        let microseconds = entry.get("runtime_us").is_some();
+        let unit = if microseconds {
+            "microseconds"
+        } else {
+            "milliseconds"
+        };
+        let raw_runtime = if microseconds {
+            entry.get("runtime_us")
+        } else {
+            entry.get("runtime_ms")
+        };
+        let measured = match raw_runtime {
             Some(JsonValue::Int(value)) => BigInt::from_i64(*value),
             Some(JsonValue::BigInt(text)) => {
                 BigInt::from_decimal(text).expect("a stored integer token reads back")
             }
             _ => {
                 return Err(GreenharvestError::new(format!(
-                    "the test {name} carries a runtime that is not a positive whole number of milliseconds"
+                    "the test {name} carries a runtime that is not a positive whole number of {unit}"
                 )));
             }
         };
-        if !runtime.is_positive() {
+        if !measured.is_positive() {
             return Err(GreenharvestError::new(format!(
-                "the test {name} carries a runtime that is not a positive whole number of milliseconds"
+                "the test {name} carries a runtime that is not a positive whole number of {unit}"
             )));
         }
+        // A microsecond reading converts to milliseconds by the
+        // ceiling, so a sub-millisecond runtime stands at one
+        // millisecond and no runtime is ever understated.
+        let runtime = if microseconds {
+            measured
+                .add(&BigInt::from_i64(999))
+                .divmod_abs(&BigInt::from_i64(1000))
+                .0
+        } else {
+            measured
+        };
         let caught_raw = match entry.get("caught") {
             Some(JsonValue::List(items)) => items,
             _ => {

@@ -22,6 +22,7 @@ pub const CATCH_TABLE_FORMAT: &str = "greenharvest-catch-table/1";
 
 const TABLE_FIELDS: [&str; 4] = ["catches", "format", "suite", "tests"];
 const TABLE_TEST_FIELDS: [&str; 2] = ["name", "runtime_ms"];
+const TABLE_TEST_FIELDS_US: [&str; 2] = ["name", "runtime_us"];
 const CATCH_FIELDS: [&str; 2] = ["caught_by", "defect"];
 
 /// A catch table read and transposed, the record set it
@@ -97,6 +98,22 @@ fn check_fields(
 
 /// Read a catch table document from its text and transpose
 /// it into the record set it makes.
+fn check_test_fields(fields: &[(String, JsonValue)]) -> Result<(), GreenharvestError> {
+    let keys: Vec<&str> = fields.iter().map(|(key, _)| key.as_str()).collect();
+    let mut sorted_keys = keys.clone();
+    sorted_keys.sort();
+    if sorted_keys.as_slice() != TABLE_TEST_FIELDS && sorted_keys.as_slice() != TABLE_TEST_FIELDS_US
+    {
+        return Err(GreenharvestError::new(format!(
+            "a test entry in the catch table carries fields {} rather than {} or {}",
+            fields_spelling(&keys),
+            expected_fields_spelling(&TABLE_TEST_FIELDS),
+            expected_fields_spelling(&TABLE_TEST_FIELDS_US),
+        )));
+    }
+    Ok(())
+}
+
 fn read_standing(text: &str) -> Result<TableStanding, GreenharvestError> {
     let what = "catch table";
     let document = read_json(text, what)?;
@@ -153,11 +170,7 @@ fn read_standing(text: &str) -> Result<TableStanding, GreenharvestError> {
                 )));
             }
         };
-        check_fields(
-            entry_fields,
-            &TABLE_TEST_FIELDS,
-            "a test entry in the catch table",
-        )?;
+        check_test_fields(entry_fields)?;
         let name = match entry.get("name") {
             Some(JsonValue::Text(text)) if !text.is_empty() => text.clone(),
             _ => {
@@ -171,22 +184,44 @@ fn read_standing(text: &str) -> Result<TableStanding, GreenharvestError> {
                 "the {what} lists the test name {name} twice"
             )));
         }
-        let runtime = match entry.get("runtime_ms") {
+        let microseconds = entry.get("runtime_us").is_some();
+        let unit = if microseconds {
+            "microseconds"
+        } else {
+            "milliseconds"
+        };
+        let raw_runtime = if microseconds {
+            entry.get("runtime_us")
+        } else {
+            entry.get("runtime_ms")
+        };
+        let measured = match raw_runtime {
             Some(JsonValue::Int(value)) => BigInt::from_i64(*value),
             Some(JsonValue::BigInt(text)) => {
                 BigInt::from_decimal(text).expect("a stored integer token reads back")
             }
             _ => {
                 return Err(GreenharvestError::new(format!(
-                    "the test {name} carries a runtime that is not a positive whole number of milliseconds"
+                    "the test {name} carries a runtime that is not a positive whole number of {unit}"
                 )));
             }
         };
-        if !runtime.is_positive() {
+        if !measured.is_positive() {
             return Err(GreenharvestError::new(format!(
-                "the test {name} carries a runtime that is not a positive whole number of milliseconds"
+                "the test {name} carries a runtime that is not a positive whole number of {unit}"
             )));
         }
+        // A microsecond reading converts to milliseconds by the
+        // ceiling, so a sub-millisecond runtime stands at one
+        // millisecond and no runtime is ever understated.
+        let runtime = if microseconds {
+            measured
+                .add(&BigInt::from_i64(999))
+                .divmod_abs(&BigInt::from_i64(1000))
+                .0
+        } else {
+            measured
+        };
         names.push(name);
         runtimes.push(runtime);
     }
