@@ -33,7 +33,7 @@ use greenharvest::{
 };
 
 const USAGE_TOP: &str =
-    "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...";
+    "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown,completions} ...";
 const USAGE_PLAN: &str = "usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR";
 const USAGE_RESTORE: &str = "usage: greenharvest restore REMAINING QUARANTINE --out OUT";
 const USAGE_INGEST: &str = "usage: greenharvest ingest TABLE ... --out OUT";
@@ -45,9 +45,10 @@ const USAGE_VALIDATE_RESTORE: &str =
 const USAGE_VALIDATE_REMAINING: &str =
     "usage: greenharvest validate-remaining RECORDS REPORT REMAINING";
 const USAGE_VALIDATE_MARKDOWN: &str = "usage: greenharvest validate-markdown REPORT MARKDOWN";
+const USAGE_COMPLETIONS: &str = "usage: greenharvest completions SHELL";
 
 const HELP_TOP: &str = concat!(
-    "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\n",
+    "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown,completions} ...\n",
     "plan  plan removals under a runtime budget and write the report, the quarantine, and the remaining records\n",
     "restore  rebuild the whole record set from the remaining records and the quarantine record\n",
     "ingest  merge catch tables into a record set and name the defects no test catches\n",
@@ -57,6 +58,7 @@ const HELP_TOP: &str = concat!(
     "validate-restore  check a restored record set against the remaining records and the quarantine record\n",
     "validate-remaining  check a remaining record set against the records and the report\n",
     "validate-markdown  check a markdown report against the report document it renders\n",
+    "completions  print a shell completion script for one of bash, zsh, fish, or powershell\n",
     "-V, --version  print the version\n",
     "-h, --help  print this help",
 );
@@ -127,6 +129,13 @@ const HELP_VALIDATE_REMAINING: &str = concat!(
 const HELP_VALIDATE_MARKDOWN: &str = concat!(
     "usage: greenharvest validate-markdown REPORT MARKDOWN\n",
     "check a markdown report against the report document it renders\n",
+    "-V, --version  print the version\n",
+    "-h, --help  print this help",
+);
+
+const HELP_COMPLETIONS: &str = concat!(
+    "usage: greenharvest completions SHELL\n",
+    "print a shell completion script for one of bash, zsh, fish, or powershell\n",
     "-V, --version  print the version\n",
     "-h, --help  print this help",
 );
@@ -708,6 +717,30 @@ const VALIDATE_INGEST_SPEC: Spec = Spec {
     required: &[],
 };
 
+const COMPLETIONS_SPEC: Spec = Spec {
+    options: &[
+        OptionSpec {
+            text: "-h",
+            flag: FlagId::Help,
+        },
+        OptionSpec {
+            text: "--help",
+            flag: FlagId::Help,
+        },
+        OptionSpec {
+            text: "-V",
+            flag: FlagId::Version,
+        },
+        OptionSpec {
+            text: "--version",
+            flag: FlagId::Version,
+        },
+    ],
+    positional_count: 1,
+    positional_more: false,
+    required: &[],
+};
+
 const INGEST_SPEC: Spec = Spec {
     options: &[
         OptionSpec {
@@ -1178,7 +1211,23 @@ enum Door {
     ValidateRestore,
     ValidateRemaining,
     ValidateMarkdown,
+    Completions,
 }
+
+const DOORS_ALL: [Door; 10] = [
+    Door::Plan,
+    Door::Restore,
+    Door::Ingest,
+    Door::ValidateReport,
+    Door::ValidateQuarantine,
+    Door::ValidateIngest,
+    Door::ValidateRestore,
+    Door::ValidateRemaining,
+    Door::ValidateMarkdown,
+    Door::Completions,
+];
+
+const SHELLS: [&str; 4] = ["bash", "zsh", "fish", "powershell"];
 
 impl Door {
     fn spec(&self) -> &'static Spec {
@@ -1192,6 +1241,22 @@ impl Door {
             Door::ValidateRestore => &VALIDATE_RESTORE_SPEC,
             Door::ValidateRemaining => &VALIDATE_REMAINING_SPEC,
             Door::ValidateMarkdown => &VALIDATE_MARKDOWN_SPEC,
+            Door::Completions => &COMPLETIONS_SPEC,
+        }
+    }
+
+    fn name(&self) -> &'static str {
+        match self {
+            Door::Plan => "plan",
+            Door::Restore => "restore",
+            Door::Ingest => "ingest",
+            Door::ValidateReport => "validate-report",
+            Door::ValidateQuarantine => "validate-quarantine",
+            Door::ValidateIngest => "validate-ingest",
+            Door::ValidateRestore => "validate-restore",
+            Door::ValidateRemaining => "validate-remaining",
+            Door::ValidateMarkdown => "validate-markdown",
+            Door::Completions => "completions",
         }
     }
 
@@ -1206,6 +1271,7 @@ impl Door {
             Door::ValidateRestore => HELP_VALIDATE_RESTORE,
             Door::ValidateRemaining => HELP_VALIDATE_REMAINING,
             Door::ValidateMarkdown => HELP_VALIDATE_MARKDOWN,
+            Door::Completions => HELP_COMPLETIONS,
         }
     }
 
@@ -1220,6 +1286,7 @@ impl Door {
             Door::ValidateRestore => USAGE_VALIDATE_RESTORE,
             Door::ValidateRemaining => USAGE_VALIDATE_REMAINING,
             Door::ValidateMarkdown => USAGE_VALIDATE_MARKDOWN,
+            Door::Completions => USAGE_COMPLETIONS,
         }
     }
 }
@@ -1264,6 +1331,8 @@ fn try_command(words: &[Word], pats: &[Pat], start: usize) -> CommandStep {
         Door::ValidateRemaining
     } else if first.is_text("validate-markdown") {
         Door::ValidateMarkdown
+    } else if first.is_text("completions") {
+        Door::Completions
     } else {
         return CommandStep::Invalid;
     };
@@ -1626,8 +1695,210 @@ fn run(parse: DoorParse, door: Door) -> ExitCode {
         Door::ValidateRestore => validate_restore_door(parse),
         Door::ValidateRemaining => validate_remaining_door(parse),
         Door::ValidateMarkdown => validate_markdown_door(parse),
+        Door::Completions => completions_door(parse),
     }
 }
+
+fn completions_door(parse: DoorParse) -> ExitCode {
+    let shell_word = parse.positionals[0]
+        .as_ref()
+        .expect("the shell positional stands after the parse");
+    let shell = SHELLS.iter().find(|name| shell_word.is_text(name));
+    match shell {
+        Some(name) => match write_stdout(&completions_script(name)) {
+            Ok(()) => ExitCode::from(0),
+            Err(error) => fail(&format!(
+                "the completion script cannot be written to standard output: {error}"
+            )),
+        },
+        None => usage_exit(USAGE_COMPLETIONS),
+    }
+}
+
+/// The option spellings of one door in spec order, joined by
+/// the separator the shell's script carries.
+fn door_options(door: Door, separator: &str) -> String {
+    door.spec()
+        .options
+        .iter()
+        .map(|option| option.text)
+        .collect::<Vec<&str>>()
+        .join(separator)
+}
+
+fn door_names() -> String {
+    DOORS_ALL
+        .iter()
+        .map(|door| door.name())
+        .collect::<Vec<&str>>()
+        .join(" ")
+}
+
+fn completions_script(shell: &str) -> String {
+    let doors = door_names();
+    let help_version = door_options(Door::Completions, " ");
+    let shell_names = SHELLS.join(" ");
+    let mut out = String::new();
+    match shell {
+        "bash" => {
+            out.push_str(
+                "# bash completion for greenharvest, generated by greenharvest completions bash\n",
+            );
+            out.push_str("_greenharvest() {\n");
+            out.push_str("    local cur\n");
+            out.push_str("    cur=\"${COMP_WORDS[COMP_CWORD]}\"\n");
+            out.push_str("    if [ \"$COMP_CWORD\" -eq 1 ]; then\n");
+            out.push_str(&format!(
+                "        COMPREPLY=( $(compgen -W \"{doors} {help_version}\" -- \"$cur\") )\n"
+            ));
+            out.push_str("        return 0\n");
+            out.push_str("    fi\n");
+            out.push_str("    case \"${COMP_WORDS[1]}\" in\n");
+            for door in DOORS_ALL {
+                let words = if door.name() == "completions" {
+                    shell_names.clone()
+                } else {
+                    door_options(door, " ")
+                };
+                out.push_str(&format!("        {})\n", door.name()));
+                out.push_str(&format!(
+                    "            COMPREPLY=( $(compgen -W \"{words}\" -- \"$cur\") )\n"
+                ));
+                out.push_str("            ;;\n");
+            }
+            out.push_str("    esac\n");
+            out.push_str("    return 0\n");
+            out.push_str("}\n");
+            out.push_str("complete -F _greenharvest greenharvest");
+        }
+        "zsh" => {
+            out.push_str("#compdef greenharvest\n");
+            out.push_str(
+                "# zsh completion for greenharvest, generated by greenharvest completions zsh\n",
+            );
+            out.push_str("_greenharvest() {\n");
+            out.push_str("    if (( CURRENT == 2 )); then\n");
+            out.push_str(&format!("        compadd -- {doors} {help_version}\n"));
+            out.push_str("        return\n");
+            out.push_str("    fi\n");
+            out.push_str("    case \"$words[2]\" in\n");
+            for door in DOORS_ALL {
+                let words = if door.name() == "completions" {
+                    shell_names.clone()
+                } else {
+                    door_options(door, " ")
+                };
+                out.push_str(&format!("        {}) compadd -- {words} ;;\n", door.name()));
+            }
+            out.push_str("    esac\n");
+            out.push_str("}\n");
+            out.push_str("_greenharvest \"$@\"");
+        }
+        "fish" => {
+            out.push_str(
+                "# fish completion for greenharvest, generated by greenharvest completions fish\n",
+            );
+            out.push_str(&format!(
+                "complete -c greenharvest -n \"__fish_use_subcommand\" {}\n",
+                fish_options(Door::Completions)
+            ));
+            out.push_str(&format!(
+                "complete -c greenharvest -f -n \"__fish_use_subcommand\" -a \"{doors}\"\n"
+            ));
+            for door in DOORS_ALL {
+                out.push_str(&format!(
+                    "complete -c greenharvest -n \"__fish_seen_subcommand_from {}\" {}\n",
+                    door.name(),
+                    fish_options(door)
+                ));
+                if door.name() == "completions" {
+                    out.push_str(&format!(
+                        "complete -c greenharvest -n \"__fish_seen_subcommand_from completions\" -a \"{shell_names}\"\n"
+                    ));
+                }
+            }
+            out.pop();
+        }
+        _ => {
+            out.push_str("# powershell completion for greenharvest, generated by greenharvest completions powershell\n");
+            out.push_str("Register-ArgumentCompleter -CommandName greenharvest -ScriptBlock {\n");
+            out.push_str("    param($wordToComplete, $commandAst, $cursorPosition)\n");
+            out.push_str("    $elements = $commandAst.CommandElements\n");
+            out.push_str("    if ($elements.Count -eq 1) {\n");
+            out.push_str(&format!(
+                "        @({}){}\n",
+                quoted_words(
+                    DOORS_ALL
+                        .iter()
+                        .map(|door| door.name())
+                        .chain(["-h", "--help", "-V", "--version"])
+                        .collect()
+                ),
+                POWERSHELL_FILTER
+            ));
+            out.push_str("        return\n");
+            out.push_str("    }\n");
+            out.push_str("    switch ($elements[1].Value) {\n");
+            for door in DOORS_ALL {
+                if door.name() == "completions" {
+                    out.push_str(&format!(
+                        "        'completions' {{ @({}){} }}\n",
+                        quoted_words(SHELLS.to_vec()),
+                        POWERSHELL_VALUE_FILTER
+                    ));
+                } else {
+                    out.push_str(&format!(
+                        "        '{}' {{ @({}){} }}\n",
+                        door.name(),
+                        quoted_words(
+                            door.spec()
+                                .options
+                                .iter()
+                                .map(|option| option.text)
+                                .collect()
+                        ),
+                        POWERSHELL_FILTER
+                    ));
+                }
+            }
+            out.push_str("    }\n");
+            out.push('}');
+        }
+    }
+    out
+}
+
+/// The fish spelling of one door's options, each short
+/// spelling as a short argument and each long spelling as a
+/// long argument, in spec order.
+fn fish_options(door: Door) -> String {
+    door.spec()
+        .options
+        .iter()
+        .map(|option| {
+            if let Some(long) = option.text.strip_prefix("--") {
+                format!("-l {long}")
+            } else {
+                format!("-s {}", &option.text[1..])
+            }
+        })
+        .collect::<Vec<String>>()
+        .join(" ")
+}
+
+/// The powershell spelling of a word list, each word single
+/// quoted and the words comma joined.
+fn quoted_words(words: Vec<&str>) -> String {
+    words
+        .iter()
+        .map(|word| format!("'{word}'"))
+        .collect::<Vec<String>>()
+        .join(", ")
+}
+
+const POWERSHELL_FILTER: &str = " | Where-Object { $_ -like \"$wordToComplete*\" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) }";
+
+const POWERSHELL_VALUE_FILTER: &str = " | Where-Object { $_ -like \"$wordToComplete*\" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) }";
 
 const WORKER_STACK_BYTES: usize = 64 * 1024 * 1024;
 

@@ -173,3 +173,12 @@ test_a_mixed_document_reads_both_runtime_spellings rust-test tests/ingest.rs
 test_the_converted_runtime_flows_into_the_plan rust-test tests/ingest.rs
 test_a_microsecond_catch_table_merges_at_the_converted_runtime rust-test tests/ingest.rs
 test_the_records_written_from_a_microsecond_reading_carry_milliseconds_alone rust-test tests/ingest.rs
+test_the_bash_completion_script_stands_as_generated rust-test tests/cli.rs
+test_the_zsh_completion_script_stands_as_generated rust-test tests/cli.rs
+test_the_fish_completion_script_stands_as_generated rust-test tests/cli.rs
+test_the_powershell_completion_script_stands_as_generated rust-test tests/cli.rs
+test_an_unknown_shell_refuses rust-test tests/cli.rs
+test_the_completions_help_describes_the_door rust-test tests/cli.rs
+test_the_completions_version_answers rust-test tests/cli.rs
+test_a_missing_shell_refuses rust-test tests/cli.rs
+test_an_extra_positional_refuses rust-test tests/cli.rs

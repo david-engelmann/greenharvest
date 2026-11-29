@@ -32,7 +32,7 @@ fn expected_sections() -> Vec<(&'static str, usize)> {
 }
 
 const USAGE_TOP: &str =
-    "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\n";
+    "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown,completions} ...\n";
 const USAGE_PLAN: &str = "usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR\n";
 const USAGE_RESTORE: &str = "usage: greenharvest restore REMAINING QUARANTINE --out OUT\n";
 
@@ -45,7 +45,7 @@ fn usage_line(marker: &str) -> &'static str {
     }
 }
 
-const HELP_TOP: &str = "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\nplan  plan removals under a runtime budget and write the report, the quarantine, and the remaining records\nrestore  rebuild the whole record set from the remaining records and the quarantine record\ningest  merge catch tables into a record set and name the defects no test catches\nvalidate-report  check a report against the records it was planned from\nvalidate-quarantine  check a quarantine record against the report that cleared it\nvalidate-ingest  check catch tables against the records they merge into\nvalidate-restore  check a restored record set against the remaining records and the quarantine record\nvalidate-remaining  check a remaining record set against the records and the report\nvalidate-markdown  check a markdown report against the report document it renders\n-V, --version  print the version\n-h, --help  print this help\n";
+const HELP_TOP: &str = "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown,completions} ...\nplan  plan removals under a runtime budget and write the report, the quarantine, and the remaining records\nrestore  rebuild the whole record set from the remaining records and the quarantine record\ningest  merge catch tables into a record set and name the defects no test catches\nvalidate-report  check a report against the records it was planned from\nvalidate-quarantine  check a quarantine record against the report that cleared it\nvalidate-ingest  check catch tables against the records they merge into\nvalidate-restore  check a restored record set against the remaining records and the quarantine record\nvalidate-remaining  check a remaining record set against the records and the report\nvalidate-markdown  check a markdown report against the report document it renders\ncompletions  print a shell completion script for one of bash, zsh, fish, or powershell\n-V, --version  print the version\n-h, --help  print this help\n";
 const HELP_PLAN: &str = "usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR\nplan removals under a runtime budget and write the report, the quarantine, and the remaining records\n--budget-ms BUDGET  the runtime budget in whole milliseconds\n--out-dir OUT_DIR  the directory the outputs are written to\n--emit-quarantine-list PATH  write the quarantined test names, one per line, to the path\n--strict-budget  exit 1 when the surviving and blocked runtime together exceed the budget\n-V, --version  print the version\n-h, --help  print this help\n";
 const HELP_RESTORE: &str = "usage: greenharvest restore REMAINING QUARANTINE --out OUT\nrebuild the whole record set from the remaining records and the quarantine record\n--out OUT  the file the restored record set is written to\n-V, --version  print the version\n-h, --help  print this help\n";
 
@@ -484,7 +484,7 @@ fn pin_stderr(output: &std::process::Output) -> String {
     String::from_utf8_lossy(&output.stderr).into_owned()
 }
 
-const HELP_TOP_TEXT: &str = "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown} ...\nplan  plan removals under a runtime budget and write the report, the quarantine, and the remaining records\nrestore  rebuild the whole record set from the remaining records and the quarantine record\ningest  merge catch tables into a record set and name the defects no test catches\nvalidate-report  check a report against the records it was planned from\nvalidate-quarantine  check a quarantine record against the report that cleared it\nvalidate-ingest  check catch tables against the records they merge into\nvalidate-restore  check a restored record set against the remaining records and the quarantine record\nvalidate-remaining  check a remaining record set against the records and the report\nvalidate-markdown  check a markdown report against the report document it renders\n-V, --version  print the version\n-h, --help  print this help\n";
+const HELP_TOP_TEXT: &str = "usage: greenharvest {plan,restore,ingest,validate-report,validate-quarantine,validate-ingest,validate-restore,validate-remaining,validate-markdown,completions} ...\nplan  plan removals under a runtime budget and write the report, the quarantine, and the remaining records\nrestore  rebuild the whole record set from the remaining records and the quarantine record\ningest  merge catch tables into a record set and name the defects no test catches\nvalidate-report  check a report against the records it was planned from\nvalidate-quarantine  check a quarantine record against the report that cleared it\nvalidate-ingest  check catch tables against the records they merge into\nvalidate-restore  check a restored record set against the remaining records and the quarantine record\nvalidate-remaining  check a remaining record set against the records and the report\nvalidate-markdown  check a markdown report against the report document it renders\ncompletions  print a shell completion script for one of bash, zsh, fish, or powershell\n-V, --version  print the version\n-h, --help  print this help\n";
 const HELP_PLAN_TEXT: &str = "usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR\nplan removals under a runtime budget and write the report, the quarantine, and the remaining records\n--budget-ms BUDGET  the runtime budget in whole milliseconds\n--out-dir OUT_DIR  the directory the outputs are written to\n--emit-quarantine-list PATH  write the quarantined test names, one per line, to the path\n--strict-budget  exit 1 when the surviving and blocked runtime together exceed the budget\n-V, --version  print the version\n-h, --help  print this help\n";
 const HELP_RESTORE_TEXT: &str = "usage: greenharvest restore REMAINING QUARANTINE --out OUT\nrebuild the whole record set from the remaining records and the quarantine record\n--out OUT  the file the restored record set is written to\n-V, --version  print the version\n-h, --help  print this help\n";
 
@@ -699,4 +699,223 @@ fn test_ingest_without_the_flag_answers_zero_with_uncaught_defects() {
     let output = run_table_ingest("uncaught-plain", TABLE_WITH_UNCAUGHT, &[]);
     assert_eq!(output.status.code(), Some(0));
     assert_eq!(pin_stdout(&output), "uncaught defect 'd9'\n");
+}
+
+const USAGE_COMPLETIONS: &str = "usage: greenharvest completions SHELL\n";
+
+const HELP_COMPLETIONS_TEXT: &str = "usage: greenharvest completions SHELL\nprint a shell completion script for one of bash, zsh, fish, or powershell\n-V, --version  print the version\n-h, --help  print this help\n";
+
+const SCRIPT_BASH: &str = r##"# bash completion for greenharvest, generated by greenharvest completions bash
+_greenharvest() {
+    local cur
+    cur="${COMP_WORDS[COMP_CWORD]}"
+    if [ "$COMP_CWORD" -eq 1 ]; then
+        COMPREPLY=( $(compgen -W "plan restore ingest validate-report validate-quarantine validate-ingest validate-restore validate-remaining validate-markdown completions -h --help -V --version" -- "$cur") )
+        return 0
+    fi
+    case "${COMP_WORDS[1]}" in
+        plan)
+            COMPREPLY=( $(compgen -W "-h --help -V --version --budget-ms --out-dir --emit-quarantine-list --strict-budget" -- "$cur") )
+            ;;
+        restore)
+            COMPREPLY=( $(compgen -W "-h --help -V --version --out" -- "$cur") )
+            ;;
+        ingest)
+            COMPREPLY=( $(compgen -W "-h --help -V --version --out --fail-on-uncaught" -- "$cur") )
+            ;;
+        validate-report)
+            COMPREPLY=( $(compgen -W "-h --help -V --version" -- "$cur") )
+            ;;
+        validate-quarantine)
+            COMPREPLY=( $(compgen -W "-h --help -V --version" -- "$cur") )
+            ;;
+        validate-ingest)
+            COMPREPLY=( $(compgen -W "-h --help -V --version" -- "$cur") )
+            ;;
+        validate-restore)
+            COMPREPLY=( $(compgen -W "-h --help -V --version" -- "$cur") )
+            ;;
+        validate-remaining)
+            COMPREPLY=( $(compgen -W "-h --help -V --version" -- "$cur") )
+            ;;
+        validate-markdown)
+            COMPREPLY=( $(compgen -W "-h --help -V --version" -- "$cur") )
+            ;;
+        completions)
+            COMPREPLY=( $(compgen -W "bash zsh fish powershell" -- "$cur") )
+            ;;
+    esac
+    return 0
+}
+complete -F _greenharvest greenharvest
+"##;
+
+const SCRIPT_ZSH: &str = r##"#compdef greenharvest
+# zsh completion for greenharvest, generated by greenharvest completions zsh
+_greenharvest() {
+    if (( CURRENT == 2 )); then
+        compadd -- plan restore ingest validate-report validate-quarantine validate-ingest validate-restore validate-remaining validate-markdown completions -h --help -V --version
+        return
+    fi
+    case "$words[2]" in
+        plan) compadd -- -h --help -V --version --budget-ms --out-dir --emit-quarantine-list --strict-budget ;;
+        restore) compadd -- -h --help -V --version --out ;;
+        ingest) compadd -- -h --help -V --version --out --fail-on-uncaught ;;
+        validate-report) compadd -- -h --help -V --version ;;
+        validate-quarantine) compadd -- -h --help -V --version ;;
+        validate-ingest) compadd -- -h --help -V --version ;;
+        validate-restore) compadd -- -h --help -V --version ;;
+        validate-remaining) compadd -- -h --help -V --version ;;
+        validate-markdown) compadd -- -h --help -V --version ;;
+        completions) compadd -- bash zsh fish powershell ;;
+    esac
+}
+_greenharvest "$@"
+"##;
+
+const SCRIPT_FISH: &str = r##"# fish completion for greenharvest, generated by greenharvest completions fish
+complete -c greenharvest -n "__fish_use_subcommand" -s h -l help -s V -l version
+complete -c greenharvest -f -n "__fish_use_subcommand" -a "plan restore ingest validate-report validate-quarantine validate-ingest validate-restore validate-remaining validate-markdown completions"
+complete -c greenharvest -n "__fish_seen_subcommand_from plan" -s h -l help -s V -l version -l budget-ms -l out-dir -l emit-quarantine-list -l strict-budget
+complete -c greenharvest -n "__fish_seen_subcommand_from restore" -s h -l help -s V -l version -l out
+complete -c greenharvest -n "__fish_seen_subcommand_from ingest" -s h -l help -s V -l version -l out -l fail-on-uncaught
+complete -c greenharvest -n "__fish_seen_subcommand_from validate-report" -s h -l help -s V -l version
+complete -c greenharvest -n "__fish_seen_subcommand_from validate-quarantine" -s h -l help -s V -l version
+complete -c greenharvest -n "__fish_seen_subcommand_from validate-ingest" -s h -l help -s V -l version
+complete -c greenharvest -n "__fish_seen_subcommand_from validate-restore" -s h -l help -s V -l version
+complete -c greenharvest -n "__fish_seen_subcommand_from validate-remaining" -s h -l help -s V -l version
+complete -c greenharvest -n "__fish_seen_subcommand_from validate-markdown" -s h -l help -s V -l version
+complete -c greenharvest -n "__fish_seen_subcommand_from completions" -s h -l help -s V -l version
+complete -c greenharvest -n "__fish_seen_subcommand_from completions" -a "bash zsh fish powershell"
+"##;
+
+const SCRIPT_POWERSHELL: &str = r##"# powershell completion for greenharvest, generated by greenharvest completions powershell
+Register-ArgumentCompleter -CommandName greenharvest -ScriptBlock {
+    param($wordToComplete, $commandAst, $cursorPosition)
+    $elements = $commandAst.CommandElements
+    if ($elements.Count -eq 1) {
+        @('plan', 'restore', 'ingest', 'validate-report', 'validate-quarantine', 'validate-ingest', 'validate-restore', 'validate-remaining', 'validate-markdown', 'completions', '-h', '--help', '-V', '--version') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) }
+        return
+    }
+    switch ($elements[1].Value) {
+        'plan' { @('-h', '--help', '-V', '--version', '--budget-ms', '--out-dir', '--emit-quarantine-list', '--strict-budget') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'restore' { @('-h', '--help', '-V', '--version', '--out') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'ingest' { @('-h', '--help', '-V', '--version', '--out', '--fail-on-uncaught') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'validate-report' { @('-h', '--help', '-V', '--version') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'validate-quarantine' { @('-h', '--help', '-V', '--version') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'validate-ingest' { @('-h', '--help', '-V', '--version') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'validate-restore' { @('-h', '--help', '-V', '--version') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'validate-remaining' { @('-h', '--help', '-V', '--version') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'validate-markdown' { @('-h', '--help', '-V', '--version') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterName', $_) } }
+        'completions' { @('bash', 'zsh', 'fish', 'powershell') | Where-Object { $_ -like "$wordToComplete*" } | ForEach-Object { [System.Management.Automation.CompletionResult]::new($_, $_, 'ParameterValue', $_) } }
+    }
+}
+"##;
+
+fn run_completions(args: &[&str]) -> std::process::Output {
+    let mut argv: Vec<&str> = vec!["completions"];
+    argv.extend_from_slice(args);
+    Command::new(binary())
+        .args(&argv)
+        .output()
+        .expect("the binary runs")
+}
+
+#[test]
+fn test_the_bash_completion_script_stands_as_generated() {
+    let output = run_completions(&["bash"]);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+    assert_eq!(pin_stdout(&output), SCRIPT_BASH);
+}
+
+#[test]
+fn test_the_zsh_completion_script_stands_as_generated() {
+    let output = run_completions(&["zsh"]);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+    assert_eq!(pin_stdout(&output), SCRIPT_ZSH);
+}
+
+#[test]
+fn test_the_fish_completion_script_stands_as_generated() {
+    let output = run_completions(&["fish"]);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+    assert_eq!(pin_stdout(&output), SCRIPT_FISH);
+}
+
+#[test]
+fn test_the_powershell_completion_script_stands_as_generated() {
+    let output = run_completions(&["powershell"]);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+    assert_eq!(pin_stdout(&output), SCRIPT_POWERSHELL);
+}
+
+#[test]
+fn test_an_unknown_shell_refuses() {
+    let output = run_completions(&["tcsh"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_COMPLETIONS);
+    assert!(output.stdout.is_empty(), "a refusal prints no script");
+}
+
+#[test]
+fn test_the_completions_help_describes_the_door() {
+    let output = run_completions(&["--help"]);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+    assert_eq!(pin_stdout(&output), HELP_COMPLETIONS_TEXT);
+}
+
+#[test]
+fn test_the_completions_version_answers() {
+    let output = run_completions(&["--version"]);
+    assert_eq!(
+        output.status.code(),
+        Some(0),
+        "stderr: {}",
+        pin_stderr(&output)
+    );
+    assert_eq!(
+        pin_stdout(&output),
+        format!("greenharvest {}\n", env!("CARGO_PKG_VERSION"))
+    );
+}
+
+#[test]
+fn test_a_missing_shell_refuses() {
+    let output = run_completions(&[]);
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_COMPLETIONS);
+    assert!(output.stdout.is_empty(), "a refusal prints no script");
+}
+
+#[test]
+fn test_an_extra_positional_refuses() {
+    let output = run_completions(&["bash", "extra"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_TOP);
+    assert!(output.stdout.is_empty(), "a refusal prints no script");
 }
