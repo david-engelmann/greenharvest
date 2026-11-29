@@ -454,3 +454,164 @@ fn test_the_union_plans_like_any_other_record_set() {
         canonical_text(&report_document(&from_direct))
     );
 }
+
+#[test]
+fn test_a_records_runtime_in_microseconds_reads_at_the_ceiling() {
+    let set = read_records_text(
+        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+            {"name": "alpha", "runtime_us": 400, "caught": ["d1"]},
+            {"name": "beta", "runtime_us": 1000, "caught": []},
+            {"name": "gamma", "runtime_us": 1001, "caught": []},
+            {"name": "delta", "runtime_us": 2500, "caught": []}
+        ]}"#,
+    )
+    .expect("the microsecond readings stand");
+    let runtimes: Vec<String> = set
+        .tests
+        .iter()
+        .map(|test| test.runtime_ms.to_decimal_string())
+        .collect();
+    assert_eq!(runtimes, vec!["1", "1", "2", "3"]);
+}
+
+#[test]
+fn test_a_catch_table_runtime_in_microseconds_reads_at_the_ceiling() {
+    let table = read_catch_table_text(
+        r#"{"format": "greenharvest-catch-table/1", "suite": "probe",
+            "tests": [{"name": "alpha", "runtime_us": 400},
+                      {"name": "beta", "runtime_us": 1500}],
+            "catches": [{"defect": "d1", "caught_by": ["alpha"]}]}"#,
+    )
+    .expect("the microsecond table reads");
+    let runtimes: Vec<String> = table
+        .record_set
+        .tests
+        .iter()
+        .map(|test| test.runtime_ms.to_decimal_string())
+        .collect();
+    assert_eq!(runtimes, vec!["1", "2"]);
+}
+
+#[test]
+fn test_a_microsecond_runtime_of_zero_refuses() {
+    let error = read_records_text(
+        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+            {"name": "alpha", "runtime_us": 0, "caught": []}
+        ]}"#,
+    )
+    .expect_err("the zero microsecond runtime refuses");
+    assert_eq!(
+        error.to_string(),
+        "the test alpha carries a runtime that is not a positive whole number of microseconds"
+    );
+}
+
+#[test]
+fn test_a_microsecond_runtime_that_is_not_a_whole_number_refuses() {
+    let error = read_records_text(
+        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+            {"name": "alpha", "runtime_us": 1.5, "caught": []}
+        ]}"#,
+    )
+    .expect_err("the fractional microsecond runtime refuses");
+    assert_eq!(
+        error.to_string(),
+        "the test alpha carries a runtime that is not a positive whole number of microseconds"
+    );
+}
+
+#[test]
+fn test_a_test_carrying_both_runtime_fields_refuses() {
+    let error = read_records_text(
+        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+            {"name": "alpha", "runtime_ms": 2, "runtime_us": 1500, "caught": []}
+        ]}"#,
+    )
+    .expect_err("the two runtime fields refuse");
+    assert_eq!(
+        error.to_string(),
+        "a test record in the records document carries fields ['caught', 'name', 'runtime_ms', 'runtime_us'] rather than ['caught', 'name', 'runtime_ms'] or ['caught', 'name', 'runtime_us']"
+    );
+}
+
+#[test]
+fn test_a_mixed_document_reads_both_runtime_spellings() {
+    let set = read_records_text(
+        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+            {"name": "alpha", "runtime_ms": 7, "caught": []},
+            {"name": "beta", "runtime_us": 2500, "caught": []}
+        ]}"#,
+    )
+    .expect("the mixed document reads");
+    let runtimes: Vec<String> = set
+        .tests
+        .iter()
+        .map(|test| test.runtime_ms.to_decimal_string())
+        .collect();
+    assert_eq!(runtimes, vec!["7", "3"]);
+}
+
+#[test]
+fn test_the_converted_runtime_flows_into_the_plan() {
+    let set = read_records_text(
+        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+            {"name": "alpha", "runtime_us": 1500, "caught": ["d1"]}
+        ]}"#,
+    )
+    .expect("the microsecond reading stands");
+    let tight = build_plan(&set, &BigInt::from_i64(1)).expect("the tight plan builds");
+    assert!(
+        tight.survivors.is_empty(),
+        "the converted two milliseconds exceed a budget of one"
+    );
+    let fitting = build_plan(&set, &BigInt::from_i64(2)).expect("the fitting plan builds");
+    assert_eq!(fitting.survivor_runtime_ms.to_decimal_string(), "2");
+}
+
+#[test]
+fn test_a_microsecond_catch_table_merges_at_the_converted_runtime() {
+    let merged = read_catch_tables_text(&[
+        r#"{"format": "greenharvest-catch-table/1", "suite": "probe",
+            "tests": [{"name": "alpha", "runtime_ms": 2}],
+            "catches": []}"#,
+        r#"{"format": "greenharvest-catch-table/1", "suite": "probe",
+            "tests": [{"name": "alpha", "runtime_us": 1500}],
+            "catches": []}"#,
+    ])
+    .expect("the converted standings agree");
+    assert_eq!(
+        merged.record_set.tests[0].runtime_ms.to_decimal_string(),
+        "2",
+        "the merged test stands at the converted runtime"
+    );
+    let error = read_catch_tables_text(&[
+        r#"{"format": "greenharvest-catch-table/1", "suite": "probe",
+            "tests": [{"name": "alpha", "runtime_ms": 2}],
+            "catches": []}"#,
+        r#"{"format": "greenharvest-catch-table/1", "suite": "probe",
+            "tests": [{"name": "alpha", "runtime_us": 2500}],
+            "catches": []}"#,
+    ])
+    .expect_err("the converted disagreement refuses");
+    assert_eq!(
+        error.to_string(),
+        "the test alpha stands at two runtimes across the catch tables, 2 and 3"
+    );
+}
+
+#[test]
+fn test_the_records_written_from_a_microsecond_reading_carry_milliseconds_alone() {
+    let set = read_records_text(
+        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+            {"name": "alpha", "runtime_us": 400, "caught": ["d1"]}
+        ]}"#,
+    )
+    .expect("the microsecond reading stands");
+    let written = canonical_text(&records_document(&set));
+    assert!(
+        !written.contains("runtime_us"),
+        "no written document carries the microsecond field"
+    );
+    let reread = read_records_text(&written).expect("the written document reads back");
+    assert_eq!(reread.tests[0].runtime_ms.to_decimal_string(), "1");
+}
