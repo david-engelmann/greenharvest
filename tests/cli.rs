@@ -903,3 +903,19 @@ fn test_the_completions_version_answers() {
         format!("greenharvest {}\n", env!("CARGO_PKG_VERSION"))
     );
 }
+
+#[test]
+fn test_a_missing_shell_refuses() {
+    let output = run_completions(&[]);
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_COMPLETIONS);
+    assert!(output.stdout.is_empty(), "a refusal prints no script");
+}
+
+#[test]
+fn test_an_extra_positional_refuses() {
+    let output = run_completions(&["bash", "extra"]);
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_TOP);
+    assert!(output.stdout.is_empty(), "a refusal prints no script");
+}

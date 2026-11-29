@@ -180,3 +180,5 @@ test_the_powershell_completion_script_stands_as_generated rust-test tests/cli.rs
 test_an_unknown_shell_refuses rust-test tests/cli.rs
 test_the_completions_help_describes_the_door rust-test tests/cli.rs
 test_the_completions_version_answers rust-test tests/cli.rs
+test_a_missing_shell_refuses rust-test tests/cli.rs
+test_an_extra_positional_refuses rust-test tests/cli.rs
