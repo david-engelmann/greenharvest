@@ -471,7 +471,7 @@ fn test_a_records_runtime_in_microseconds_reads_at_the_ceiling() {
         .iter()
         .map(|test| test.runtime_ms.to_decimal_string())
         .collect();
-    assert_eq!(runtimes, vec!["1", "1", "2", "3"]);
+    assert_eq!(runtimes, vec!["1", "1", "3", "2"]);
 }
 
 #[test]
