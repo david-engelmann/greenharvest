@@ -40,7 +40,8 @@ pub use catchtable::{
 pub use errors::GreenharvestError;
 pub use ingest::{
     read_quarantine, read_quarantine_text, read_records, read_records_text, read_remaining,
-    read_remaining_text, Quarantine, RecordSet, TestRecord, QUARANTINE_FORMAT, RECORDS_FORMAT,
+    read_remaining_text, read_restored, read_restored_text, Quarantine, RecordSet, TestRecord,
+    QUARANTINE_FORMAT, RECORDS_FORMAT,
 };
 pub use jsonvalue::JsonValue;
 pub use plan::{build_plan, Plan, RemovalPack};
