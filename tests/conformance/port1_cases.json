@@ -515,7 +515,7 @@
    "expect": {
     "error": [
      "SuitedietError",
-     "a test record in the records document carries fields ['caught', 'name'] rather than ['caught', 'name', 'runtime_ms']"
+     "a test record in the records document carries fields ['caught', 'name'] rather than ['caught', 'name', 'runtime_ms'] or ['caught', 'name', 'runtime_us']"
     ]
    }
   },
@@ -530,7 +530,7 @@
    "expect": {
     "error": [
      "SuitedietError",
-     "a test record in the records document carries fields ['caught', 'name', 'runtime_ms', 'x'] rather than ['caught', 'name', 'runtime_ms']"
+     "a test record in the records document carries fields ['caught', 'name', 'runtime_ms', 'x'] rather than ['caught', 'name', 'runtime_ms'] or ['caught', 'name', 'runtime_us']"
     ]
    }
   },
