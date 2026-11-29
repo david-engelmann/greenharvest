@@ -856,6 +856,14 @@ fn classify(word: &Word, spec: &Spec) -> Result<Class, ()> {
             if !option.text.starts_with("--") {
                 continue;
             }
+            if option.flag == FlagId::Version {
+                // The version spellings stand outside the prefix
+                // reading, so a prefix that reaches only them
+                // reads as an unknown word and the bare double
+                // dash keeps the valued help reading the
+                // recordings state.
+                continue;
+            }
             let standing = option_units(option.text);
             if standing.len() >= prefix.len()
                 && standing[..prefix.len()] == *prefix

@@ -554,16 +554,13 @@ fn test_the_version_flag_answers_at_a_door() {
 }
 
 #[test]
-fn test_the_version_prefix_answers() {
+fn test_the_version_prefix_refuses() {
     let output = Command::new(binary())
         .args(["--ver"])
         .output()
         .expect("the binary runs");
-    assert_eq!(output.status.code(), Some(0));
-    assert_eq!(
-        pin_stdout(&output),
-        format!("greenharvest {}\n", env!("CARGO_PKG_VERSION"))
-    );
+    assert_eq!(output.status.code(), Some(2));
+    assert_eq!(pin_stderr(&output), USAGE_TOP);
 }
 
 #[test]

@@ -148,7 +148,7 @@ test_a_help_line_that_cannot_be_written_refuses rust-test tests/cli.rs
 test_ingest_lines_that_cannot_be_written_refuse rust-test tests/cli.rs
 test_the_version_flag_answers_at_the_top rust-test tests/cli.rs
 test_the_version_flag_answers_at_a_door rust-test tests/cli.rs
-test_the_version_prefix_answers rust-test tests/cli.rs
+test_the_version_prefix_refuses rust-test tests/cli.rs
 test_a_valued_version_flag_refuses rust-test tests/cli.rs
 test_the_top_help_describes_every_door rust-test tests/cli.rs
 test_the_plan_help_describes_its_flags rust-test tests/cli.rs
