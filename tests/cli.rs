@@ -131,7 +131,7 @@ fn word_bytes(value: &JsonValue) -> Vec<u8> {
 }
 
 fn os_word(bytes: &[u8]) -> OsString {
-    #[cfg(target_os = "linux")]
+    #[cfg(unix)]
     {
         use std::os::unix::ffi::OsStringExt;
         OsString::from_vec(bytes.to_vec())
@@ -357,7 +357,7 @@ fn test_cli_battery_matches_the_python_record() {
 /// surrogate escape of the byte standing in the wording and
 /// never a replacement character.
 // Raw non-UTF-8 byte argv words and `\udcff` surrogate escapes apply only on Unix byte argv.
-#[cfg(target_os = "linux")]
+#[cfg(unix)]
 #[test]
 fn test_a_budget_word_carrying_a_non_utf8_byte_is_spelled_by_its_representation() {
     let scratch = Scratch::new("budget-byte");
