@@ -49,3 +49,34 @@ fn test_agents_template_and_annex() {
     assert!(annex.contains("The local gate is cargo test"));
     assert!(annex.contains("closed round count stands in the README and moves only at a closure"));
 }
+
+#[test]
+fn test_the_changelog_records_the_releases_since_the_handover() {
+    let changelog = read("CHANGELOG.md");
+    for entry in [
+        "## 0.18.0 on 2026-11-28",
+        "## 0.19.0 on 2026-11-29",
+        "## 0.20.0 on 2026-11-29",
+        "## 0.21.0 on 2026-11-29",
+        "## 0.22.0 on 2026-11-30",
+    ] {
+        assert!(
+            changelog.contains(entry),
+            "the changelog carries the {entry} entry"
+        );
+    }
+}
+
+#[test]
+fn test_the_changelog_head_entry_matches_the_crate_version() {
+    let changelog = read("CHANGELOG.md");
+    let head_entry = changelog
+        .lines()
+        .find(|line| line.starts_with("## "))
+        .expect("the changelog carries an entry");
+    let expected = format!("## {} on ", env!("CARGO_PKG_VERSION"));
+    assert!(
+        head_entry.starts_with(&expected),
+        "the changelog head entry {head_entry} names the crate version"
+    );
+}
