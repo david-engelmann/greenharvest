@@ -2,6 +2,26 @@
 
 All notable changes to greenharvest are recorded in this file.
 
+## 0.22.0 on 2026-11-30
+
+- Align the crate version with the release line and complete the changelog with the entries for the four releases since the handover, and state the closure discipline that moves the crate version and the changelog entry in the same commit as the README count from this release on.
+
+## 0.21.0 on 2026-11-29
+
+- Add the completions door, the tenth door, printing deterministic shell completion scripts for bash, zsh, fish, and powershell, generated from the tool's own spec tables so the scripts and the parsers cannot drift apart.
+
+## 0.20.0 on 2026-11-29
+
+- Read sub-millisecond runtimes from a runtime_us field standing beside runtime_ms, converting to milliseconds by the ceiling so no runtime is ever understated, with fractional runtime spellings refused as a format matter.
+
+## 0.19.0 on 2026-11-29
+
+- Add the version answer at every door and the described help, and the policy flags, the quarantine list emission for runner scripts, the strict budget exit, and the fail on uncaught exit.
+
+## 0.18.0 on 2026-11-28
+
+- Teach validate-restore to read an empty restored record set, so every file the restore door writes passes the validation door, and check the binary's writings to standard output, so a run whose output cannot be written no longer reports success with its answer lost.
+
 ## 0.17.0 on 2026-11-28
 
 - Run the full suite and gate on Linux, macOS, and Windows in hosted CI with clippy warnings denied, refresh the crate root rustdoc across all nine doors, and re-export the catch table readers and format names at the crate root.
