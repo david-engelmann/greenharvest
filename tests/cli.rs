@@ -869,6 +869,48 @@ fn test_the_powershell_completion_script_stands_as_generated() {
     assert_eq!(pin_stdout(&output), SCRIPT_POWERSHELL);
 }
 
+fn committed_script(relative: &str) -> Vec<u8> {
+    std::fs::read(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(relative))
+        .expect("the committed script reads")
+}
+
+#[test]
+fn test_the_committed_bash_script_matches_the_generated_script() {
+    let output = run_completions(&["bash"]);
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(
+        committed_script("completions/greenharvest.bash"),
+        output.stdout
+    );
+}
+
+#[test]
+fn test_the_committed_zsh_script_matches_the_generated_script() {
+    let output = run_completions(&["zsh"]);
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(committed_script("completions/_greenharvest"), output.stdout);
+}
+
+#[test]
+fn test_the_committed_fish_script_matches_the_generated_script() {
+    let output = run_completions(&["fish"]);
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(
+        committed_script("completions/greenharvest.fish"),
+        output.stdout
+    );
+}
+
+#[test]
+fn test_the_committed_powershell_script_matches_the_generated_script() {
+    let output = run_completions(&["powershell"]);
+    assert_eq!(output.status.code(), Some(0));
+    assert_eq!(
+        committed_script("completions/greenharvest.ps1"),
+        output.stdout
+    );
+}
+
 #[test]
 fn test_an_unknown_shell_refuses() {
     let output = run_completions(&["tcsh"]);
