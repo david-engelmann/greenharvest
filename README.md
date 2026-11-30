@@ -49,6 +49,16 @@ Suites grow in one direction forever, because deletion feels riskier than bloat 
   </picture>
 </p>
 
+## Scope
+
+| greenharvest does | greenharvest does not |
+| --- | --- |
+| Rank tests by weighted catches per millisecond, compared as exact rationals | Run your tests, plant defects, or generate mutants (it reads catch evidence from `canaryfield` or a mutation tool) |
+| Propose a cut line at `--budget-ms` and hold any test whose removal would lose a caught defect | Edit, delete, or skip test files (your runner reads `quarantine.json` to skip quarantined tests) |
+| Write `quarantine.json` and `remaining.json`, and rebuild the original record set with `restore` | Make network calls |
+| Merge sharded catch tables with `ingest` and name every defect no test catches | Pick which tests run for a given diff, which is the job of test-impact selection |
+| Check each output against its inputs with the `validate-*` commands | Price or rule on whole CI checks, which `catchledger` and `tameshi` do |
+
 ## Install
 
 Install from source with Cargo (Rust `1.65` or newer), install checksum-verified prebuilt archives on Linux and macOS (`x86_64` and `aarch64`) via `install.sh`, or download prebuilt archives via `cargo-binstall` once release archives are attached (`v0.16.0` and `v0.17.0` onward, with Windows `.zip` archives on the [Releases](https://github.com/david-engelmann/greenharvest/releases) page).
@@ -73,7 +83,10 @@ cd greenharvest
 greenharvest plan examples/records.json --budget-ms 600 --out-dir /tmp/gh-plan
 cat /tmp/gh-plan/report.md
 greenharvest restore /tmp/gh-plan/remaining.json /tmp/gh-plan/quarantine.json --out /tmp/gh-plan/restored.json
+diff examples/records.json /tmp/gh-plan/restored.json
 ```
+
+The final `diff` prints nothing, because the restored record set is byte-identical to the input. The report below is the verbatim `report.md` from this run.
 
 ```markdown
 # suitediet diet report
