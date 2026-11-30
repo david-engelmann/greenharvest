@@ -2,6 +2,10 @@
 
 All notable changes to greenharvest are recorded in this file.
 
+## 0.23.0 on 2026-11-30
+
+- Regenerate the four committed completion scripts under completions/ so they stand byte identical to the scripts the completions door prints, and pin the identity in the CLI suite so a spec change or a hand edit breaks the gate until the copies are regenerated.
+
 ## 0.22.0 on 2026-11-30
 
 - Align the crate version with the release line and complete the changelog with the entries for the four releases since the handover, and state the closure discipline that moves the crate version and the changelog entry in the same commit as the README count from this release on.
