@@ -184,3 +184,7 @@ test_a_missing_shell_refuses rust-test tests/cli.rs
 test_an_extra_positional_refuses rust-test tests/cli.rs
 test_the_changelog_records_the_releases_since_the_handover rust-test tests/setup.rs
 test_the_changelog_head_entry_matches_the_crate_version rust-test tests/setup.rs
+test_the_committed_bash_script_matches_the_generated_script rust-test tests/cli.rs
+test_the_committed_zsh_script_matches_the_generated_script rust-test tests/cli.rs
+test_the_committed_fish_script_matches_the_generated_script rust-test tests/cli.rs
+test_the_committed_powershell_script_matches_the_generated_script rust-test tests/cli.rs
