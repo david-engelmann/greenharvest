@@ -1039,8 +1039,9 @@ fn test_the_man_page_synopsis_names_every_door() {
     let man = committed_text("man/greenharvest.1");
     let synopsis = man_section(&man, "SYNOPSIS");
     for (name, _) in help_doors() {
+        let line = format!("greenharvest {name}");
         assert!(
-            synopsis.contains(&name),
+            synopsis.contains(&line),
             "the synopsis names the {name} door"
         );
     }
@@ -1051,8 +1052,9 @@ fn test_the_man_page_commands_section_describes_every_door() {
     let man = committed_text("man/greenharvest.1");
     let commands = man_section(&man, "COMMANDS");
     for (name, desc) in help_doors() {
+        let head = format!(".B {name}");
         assert!(
-            commands.contains(&name),
+            commands.contains(&head),
             "the commands section names the {name} door"
         );
         assert!(
