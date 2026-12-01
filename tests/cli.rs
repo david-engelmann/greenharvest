@@ -961,3 +961,244 @@ fn test_an_extra_positional_refuses() {
     assert_eq!(pin_stderr(&output), USAGE_TOP);
     assert!(output.stdout.is_empty(), "a refusal prints no script");
 }
+
+// Slice 24 pins, the man page and the citation file.
+
+fn committed_text(relative: &str) -> String {
+    std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(relative))
+        .expect("the committed file reads")
+}
+
+fn plain(text: &str) -> String {
+    text.replace("\\-", "-")
+        .split_whitespace()
+        .collect::<Vec<&str>>()
+        .join(" ")
+}
+
+fn man_section(text: &str, name: &str) -> String {
+    let marker = format!(".SH {name}");
+    let start = text
+        .find(&marker)
+        .expect("the man page carries the section");
+    let rest = &text[start..];
+    let end = rest[marker.len()..]
+        .find(".SH ")
+        .map(|at| at + marker.len())
+        .unwrap_or(rest.len());
+    plain(&rest[..end])
+}
+
+fn help_text(args: &[&str]) -> String {
+    let output = Command::new(binary())
+        .args(args)
+        .output()
+        .expect("the binary runs");
+    assert_eq!(output.status.code(), Some(0), "the help door exits clean");
+    String::from_utf8(output.stdout).expect("the help text is utf8")
+}
+
+fn help_doors() -> Vec<(String, String)> {
+    let top = help_text(&["--help"]);
+    let mut doors = Vec::new();
+    for line in top.lines() {
+        let mut parts = line.splitn(2, "  ");
+        let name = parts.next().unwrap_or("");
+        if name.is_empty() || name.starts_with('-') || name.starts_with("usage") {
+            continue;
+        }
+        if let Some(desc) = parts.next() {
+            doors.push((name.to_string(), desc.trim().to_string()));
+        }
+    }
+    doors
+}
+
+#[test]
+fn test_the_man_page_header_carries_the_crate_version() {
+    let man = committed_text("man/greenharvest.1");
+    let header = format!("greenharvest {}", env!("CARGO_PKG_VERSION"));
+    assert!(
+        man.contains(&header),
+        "the man page header carries the crate version"
+    );
+}
+
+#[test]
+fn test_the_citation_file_carries_the_crate_version() {
+    let citation = committed_text("CITATION.cff");
+    let field = format!("version: \"{}\"", env!("CARGO_PKG_VERSION"));
+    assert!(
+        citation.contains(&field),
+        "the citation file carries the crate version"
+    );
+}
+
+#[test]
+fn test_the_man_page_synopsis_names_every_door() {
+    let man = committed_text("man/greenharvest.1");
+    let synopsis = man_section(&man, "SYNOPSIS");
+    for (name, _) in help_doors() {
+        let line = format!("greenharvest {name}");
+        assert!(
+            synopsis.contains(&line),
+            "the synopsis names the {name} door"
+        );
+    }
+}
+
+#[test]
+fn test_the_man_page_commands_section_describes_every_door() {
+    let man = committed_text("man/greenharvest.1");
+    let commands = man_section(&man, "COMMANDS");
+    for (name, desc) in help_doors() {
+        let head = format!(".B {name}");
+        assert!(
+            commands.contains(&head),
+            "the commands section names the {name} door"
+        );
+        assert!(
+            commands.contains(&desc),
+            "the commands section states the {name} description"
+        );
+    }
+}
+
+#[test]
+fn test_the_man_page_names_every_flag_the_help_names() {
+    let man = plain(&committed_text("man/greenharvest.1"));
+    let mut helps = vec![help_text(&["--help"])];
+    for (name, _) in help_doors() {
+        helps.push(help_text(&[&name, "--help"]));
+    }
+    let mut flags: Vec<String> = Vec::new();
+    for help in &helps {
+        for token in help.split_whitespace() {
+            let token = token.trim_end_matches(',');
+            if token.starts_with("--") || token == "-V" || token == "-h" {
+                let flag = token.to_string();
+                if !flags.contains(&flag) {
+                    flags.push(flag);
+                }
+            }
+        }
+    }
+    assert!(!flags.is_empty(), "the helps name their flags");
+    for flag in &flags {
+        assert!(man.contains(flag), "the man page names the {flag} flag");
+    }
+}
+
+#[test]
+fn test_the_man_page_exit_status_names_the_exit_one_conditions() {
+    let man = committed_text("man/greenharvest.1");
+    let status = man_section(&man, "EXIT STATUS");
+    assert!(status.contains(".B 1"), "the exit status names exit 1");
+    assert!(
+        status.contains("strict"),
+        "the exit 1 entry names the strict budget condition"
+    );
+    assert!(
+        status.contains("uncaught"),
+        "the exit 1 entry names the uncaught defect condition"
+    );
+}
+
+#[test]
+fn test_the_man_page_places_each_flag_on_its_door() {
+    let man = committed_text("man/greenharvest.1");
+    let commands = man_section(&man, "COMMANDS");
+    let synopsis = man_section(&man, "SYNOPSIS");
+    let doors = help_doors();
+    let mut heads: Vec<(String, usize)> = doors
+        .iter()
+        .map(|(name, _)| {
+            let head = format!(".B {name}");
+            let at = commands
+                .find(&head)
+                .expect("the commands section heads the door");
+            (name.clone(), at)
+        })
+        .collect();
+    heads.push((
+        "-V".to_string(),
+        commands
+            .find(".B -V,")
+            .expect("the commands section heads the global spellings"),
+    ));
+    heads.sort_by_key(|(_, at)| *at);
+    for (name, _) in &doors {
+        let help = help_text(&[name, "--help"]);
+        let mut flags: Vec<String> = Vec::new();
+        for token in help.split_whitespace() {
+            let token = token.trim_end_matches(',');
+            if token.starts_with("--") && token != "--version" && token != "--help" {
+                let flag = token.to_string();
+                if !flags.contains(&flag) {
+                    flags.push(flag);
+                }
+            }
+        }
+        let start = heads
+            .iter()
+            .find(|(head, _)| head == name)
+            .map(|(_, at)| *at)
+            .expect("the door head stands");
+        let end = heads
+            .iter()
+            .map(|(_, at)| *at)
+            .filter(|at| *at > start)
+            .min()
+            .unwrap_or(commands.len());
+        let entry = &commands[start..end];
+        for flag in &flags {
+            assert!(
+                entry.contains(flag),
+                "the {name} entry names its {flag} flag"
+            );
+            assert!(
+                synopsis.contains(flag),
+                "the synopsis names the {name} door's {flag} flag"
+            );
+        }
+        if name == "plan" {
+            assert!(
+                flags.iter().any(|flag| flag == "--strict-budget"),
+                "the plan help names the strict budget flag"
+            );
+        }
+    }
+}
+
+#[test]
+fn test_the_man_page_and_citation_dates_stand_together_and_current() {
+    let man = committed_text("man/greenharvest.1");
+    let citation = committed_text("CITATION.cff");
+    let changelog = committed_text("CHANGELOG.md");
+    let head_line = changelog
+        .lines()
+        .find(|line| line.starts_with("## "))
+        .expect("the changelog carries a head entry");
+    let release_date = head_line
+        .split_whitespace()
+        .last()
+        .expect("the head entry carries its date");
+    let man_date = man
+        .split('"')
+        .find(|part| {
+            part.len() == 10
+                && part.chars().nth(4) == Some('-')
+                && part.chars().nth(7) == Some('-')
+                && part.chars().all(|c| c.is_ascii_digit() || c == '-')
+        })
+        .expect("the man page header carries its date");
+    assert!(
+        man_date >= release_date,
+        "the man page date stands at or after the latest release date"
+    );
+    let citation_field = format!("date-released: \"{man_date}\"");
+    assert!(
+        citation.contains(&citation_field),
+        "the citation release date matches the man page date"
+    );
+}

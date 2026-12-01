@@ -1,4 +1,4 @@
-.TH GREENHARVEST 1 "2026-11-28" "greenharvest 0.16.0" "User Commands"
+.TH GREENHARVEST 1 "2026-12-01" "greenharvest 0.24.0" "User Commands"
 .SH NAME
 greenharvest \- test suite dieting with an exact rational holdout safety proof
 .SH SYNOPSIS
@@ -6,6 +6,7 @@ greenharvest \- test suite dieting with an exact rational holdout safety proof
 .I TABLE ...
 .B \-\-out
 .I OUT
+[\-\-fail\-on\-uncaught]
 .br
 .B greenharvest plan
 .I RECORDS
@@ -13,6 +14,9 @@ greenharvest \- test suite dieting with an exact rational holdout safety proof
 .I BUDGET
 .B \-\-out\-dir
 .I OUT_DIR
+[\-\-emit\-quarantine\-list
+.IR PATH ]
+[\-\-strict\-budget]
 .br
 .B greenharvest restore
 .I REMAINING QUARANTINE
@@ -36,6 +40,13 @@ greenharvest \- test suite dieting with an exact rational holdout safety proof
 .br
 .B greenharvest validate\-restore
 .I REMAINING QUARANTINE RESTORED
+.br
+.B greenharvest completions
+.I SHELL
+.br
+.B greenharvest \-\-version
+.br
+.B greenharvest \-\-help
 .SH DESCRIPTION
 .B greenharvest
 is an offline, zero-dependency CLI and library that ranks tests by exact
@@ -47,14 +58,8 @@ surviving catchers, and writes a reversible quarantine manifest without
 deleting test files on disk.
 .SH COMMANDS
 .TP
-.B ingest
-Transpose and union one or more sharded
-.B greenharvest\-catch\-table/1
-files into a canonical
-.B suitediet\-records/1
-file, printing uncaught defect diagnostics to standard output.
-.TP
 .B plan
+plan removals under a runtime budget and write the report, the quarantine, and the remaining records.
 Rank tests in
 .IR RECORDS ,
 draw the cut line at
@@ -66,22 +71,66 @@ hold unique catchers, and emit
 and
 .I remaining.json
 into
-.IR OUT_DIR .
+.BR \-\-out\-dir .
+.B \-\-emit\-quarantine\-list
+.I PATH
+writes the quarantined test names, one per line, to the path.
+.B \-\-strict\-budget
+exits 1 when the surviving and blocked runtime together exceed the budget.
 .TP
 .B restore
+rebuild the whole record set from the remaining records and the quarantine record.
 Reconstruct the pre-diet
 .B suitediet\-records/1
 record set in canonical written form from
 .I REMAINING
 and
-.IR QUARANTINE .
+.IR QUARANTINE ,
+written to
+.BR \-\-out .
 .TP
-.B validate\-*
-Re-derive and verify committed artifacts from first principles in CI.
+.B ingest
+merge catch tables into a record set and name the defects no test catches.
+Transpose and union one or more sharded
+.B greenharvest\-catch\-table/1
+files into a canonical
+.B suitediet\-records/1
+file written to
+.BR \-\-out ,
+printing uncaught defect diagnostics to standard output.
+.B \-\-fail\-on\-uncaught
+exits 1 when a defect stands uncaught by every test.
+.TP
+.B validate\-report
+check a report against the records it was planned from.
+.TP
+.B validate\-quarantine
+check a quarantine record against the report that cleared it.
+.TP
+.B validate\-ingest
+check catch tables against the records they merge into.
+.TP
+.B validate\-restore
+check a restored record set against the remaining records and the quarantine record.
+.TP
+.B validate\-remaining
+check a remaining record set against the records and the report.
+.TP
+.B validate\-markdown
+check a markdown report against the report document it renders.
+.TP
+.B completions
+print a shell completion script for one of bash, zsh, fish, or powershell.
+.TP
+.B \-V, \-\-version, \-h, \-\-help
+print the version, or print the help, at the top level and on every door.
 .SH EXIT STATUS
 .TP
 .B 0
 Command or validation succeeded.
+.TP
+.B 1
+Plan under \-\-strict\-budget finished with the surviving and blocked runtime together over the budget, or ingest under \-\-fail\-on\-uncaught named a defect no test catches, an uncaught defect standing against the run.
 .TP
 .B 2
 CLI usage refusal, malformed input, duplicate JSON object key, or validation
@@ -91,6 +140,7 @@ mismatch.
 greenharvest plan examples/records.json --budget-ms 600 --out-dir /tmp/gh-plan
 greenharvest validate-report examples/records.json /tmp/gh-plan/report.json
 greenharvest restore /tmp/gh-plan/remaining.json /tmp/gh-plan/quarantine.json --out /tmp/gh-plan/restored.json
+greenharvest completions bash
 .fi
 .SH SEE ALSO
 https://david-engelmann.github.io/greenharvest/
