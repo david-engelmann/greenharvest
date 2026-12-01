@@ -2,6 +2,10 @@
 
 All notable changes to greenharvest are recorded in this file.
 
+## 0.24.0 on 2026-12-01
+
+- The man page and the citation file stand current with the crate. The man page names all ten doors in its synopsis, describes each door under its own command with the flags its help names, and names both exit 1 conditions, and the citation file carries the crate version and the release date. Eight pins in the command line suite hold both surfaces against the binary's own help output, so drift in either surface breaks the gate loudly.
+
 ## 0.23.0 on 2026-11-30
 
 - Regenerate the four committed completion scripts under completions/ so they stand byte identical to the scripts the completions door prints, and pin the identity in the CLI suite so a spec change or a hand edit breaks the gate until the copies are regenerated.
