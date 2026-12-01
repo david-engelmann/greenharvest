@@ -5,8 +5,8 @@ abstract: "Suite dieting with a safety proof, ranking tests by measured value an
 authors:
   - family-names: "Engelmann"
     given-names: "David"
-version: "0.16.0"
-date-released: "2026-11-27"
+version: "0.23.0"
+date-released: "2026-12-01"
 license: "MIT"
 repository-code: "https://github.com/david-engelmann/greenharvest"
 url: "https://david-engelmann.github.io/greenharvest/"
