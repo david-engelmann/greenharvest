@@ -459,4 +459,6 @@ DN-2. The README Install section names the PowerShell installer route for Window
 
 DN-3. The proof stands in tests/setup.rs in two pins named test_the_ci_carries_a_cargo_deny_job and test_the_readme_names_the_powershell_installer. The first reads the CI workflow from the crate root and asserts the cargo-deny action and its check command both stand in it. The second reads the README and asserts install.ps1 and its one-line command both stand in it. Each pin fails on the main this slice builds on for the reason its obligation states.
 
+Amendment the first. DN-3 as first stated read the README whole, so its installer pin could pass on a mention standing outside the Install section. The pin narrows in the build to the Install section itself, reading the text between the Install heading and the Quickstart heading, and asserts the installer name, its one-line command, and the PowerShell block marker all standing inside it.
+
 DN-4. A change on either side breaks it loudly. A workflow edit that removes the deny job or its check command, a dependency or policy change the deny check refuses, and a README edit that drops the installer route each fail the proof of DN-3 or the job of DN-1 until the standings are restored.

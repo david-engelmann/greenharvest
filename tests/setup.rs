@@ -96,14 +96,25 @@ fn test_the_ci_carries_a_cargo_deny_job() {
 #[test]
 fn test_the_readme_names_the_powershell_installer() {
     let readme = read("README.md");
+    let install = readme
+        .split("## Install")
+        .nth(1)
+        .expect("the README carries an Install section")
+        .split("## Quickstart")
+        .next()
+        .expect("the Install section stands before Quickstart");
     assert!(
-        readme.contains("install.ps1"),
-        "the README names the PowerShell installer"
+        install.contains("install.ps1"),
+        "the Install section names the PowerShell installer"
     );
     assert!(
-        readme.contains(
+        install.contains("```powershell"),
+        "the Install section carries a PowerShell block"
+    );
+    assert!(
+        install.contains(
             "irm https://raw.githubusercontent.com/david-engelmann/greenharvest/main/install.ps1 | iex"
         ),
-        "the README carries the installer's one-line command"
+        "the Install section carries the installer's one-line command"
     );
 }
