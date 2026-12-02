@@ -1230,11 +1230,21 @@ fn test_the_guide_names_every_door_the_top_help_names() {
 #[test]
 fn test_the_guide_names_the_policy_flags() {
     let guide = committed_text("docs/GUIDE.md");
-    for flag in [
-        "--strict-budget",
-        "--emit-quarantine-list",
-        "--fail-on-uncaught",
-    ] {
+    let mut flags: Vec<String> = Vec::new();
+    for door in ["plan", "ingest"] {
+        let help = help_text(&[door, "--help"]);
+        for token in help.split_whitespace() {
+            let token = token.trim_end_matches(',');
+            if token.starts_with("--") && token != "--version" && token != "--help" {
+                let flag = token.to_string();
+                if !flags.contains(&flag) {
+                    flags.push(flag);
+                }
+            }
+        }
+    }
+    assert!(!flags.is_empty(), "the door helps name their switches");
+    for flag in &flags {
         assert!(guide.contains(flag), "the guide names the {flag} switch");
     }
 }
@@ -1257,6 +1267,71 @@ fn test_the_guide_names_the_exit_one_conditions() {
     );
 }
 
+/// The candidate runtime spellings the census proof puts to
+/// the two readers, the standing spellings standing first and
+/// the plausible neighbours a later slice might reach for
+/// standing after them.
+const RUNTIME_SPELLING_CANDIDATES: [&str; 13] = [
+    "runtime_ms",
+    "runtime_us",
+    "runtime_ns",
+    "runtime_s",
+    "runtime_sec",
+    "runtime_seconds",
+    "runtime_min",
+    "runtime_minutes",
+    "runtime_millis",
+    "runtime_milliseconds",
+    "runtime_microseconds",
+    "runtime_nanoseconds",
+    "runtime",
+];
+
+fn spelling_accepted_by_the_table_reader(spelling: &str) -> bool {
+    let table = format!(
+        "{{\"format\": \"greenharvest-catch-table/1\", \"suite\": \"census suite\", \"tests\": [{{\"name\": \"alpha\", \"{spelling}\": 1}}], \"catches\": [{{\"defect\": \"d1\", \"caught_by\": [\"alpha\"]}}]}}"
+    );
+    let output = run_table_ingest(&format!("census-table-{spelling}"), &table, &[]);
+    output.status.code() == Some(0)
+}
+
+fn spelling_accepted_by_the_records_reader(spelling: &str) -> bool {
+    let scratch = Scratch::new(&format!("census-records-{spelling}"));
+    let records = format!(
+        "{{\"format\": \"suitediet-records/1\", \"suite\": \"census suite\", \"tests\": [{{\"name\": \"alpha\", \"{spelling}\": 1, \"caught\": [\"d1\"]}}]}}"
+    );
+    std::fs::write(scratch.root.join("records.json"), records).expect("the records write");
+    let output = Command::new(binary())
+        .args([
+            "plan",
+            "records.json",
+            "--budget-ms",
+            "1000",
+            "--out-dir",
+            "out",
+        ])
+        .current_dir(&scratch.root)
+        .output()
+        .expect("the binary runs");
+    output.status.code() == Some(0)
+}
+
+/// The runtime spellings a formats section names, in the
+/// order the section first names them.
+fn documented_runtime_spellings(section: &str) -> Vec<String> {
+    let mut spellings: Vec<String> = Vec::new();
+    for (at, _) in section.match_indices("runtime_") {
+        let word: String = section[at..]
+            .chars()
+            .take_while(|c| c.is_ascii_lowercase() || *c == '_')
+            .collect();
+        if !spellings.contains(&word) {
+            spellings.push(word);
+        }
+    }
+    spellings
+}
+
 #[test]
 fn test_the_formats_name_the_microsecond_runtime_field() {
     let formats = committed_text("docs/FORMATS.md");
@@ -1274,14 +1349,32 @@ fn test_the_formats_name_the_microsecond_runtime_field() {
         .split("## 3.")
         .next()
         .expect("the records section stands before the quarantine section");
+    let mut accepted: Vec<String> = Vec::new();
+    for spelling in RUNTIME_SPELLING_CANDIDATES {
+        let table = spelling_accepted_by_the_table_reader(spelling);
+        let records = spelling_accepted_by_the_records_reader(spelling);
+        assert_eq!(
+            table, records,
+            "the two readers agree on the {spelling} spelling"
+        );
+        if table {
+            accepted.push(spelling.to_string());
+        }
+    }
     assert!(
-        catch_rules.contains("runtime_us"),
-        "the catch table field rules name runtime_us"
+        !accepted.is_empty(),
+        "the readers accept a runtime spelling"
     );
-    assert!(
-        records_rules.contains("runtime_us"),
-        "the records field rules name runtime_us"
-    );
+    let mut derived = accepted.clone();
+    derived.sort();
+    for (section, name) in [(catch_rules, "catch table"), (records_rules, "records")] {
+        let mut documented = documented_runtime_spellings(section);
+        documented.sort();
+        assert_eq!(
+            documented, derived,
+            "the {name} field rules name exactly the runtime spellings the readers accept"
+        );
+    }
     assert!(
         formats.contains("ceiling"),
         "the formats document states the ceiling conversion"
