@@ -1,4 +1,4 @@
-//! The `greenharvest` binary, carrying all nine command doors over
+//! The `greenharvest` binary, carrying all ten command doors over
 //! the measured suite diet library.
 //!
 //! The command line exposes `plan`, `restore`, `ingest`,

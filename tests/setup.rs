@@ -118,3 +118,25 @@ fn test_the_readme_names_the_powershell_installer() {
         "the Install section carries the installer's one-line command"
     );
 }
+
+#[test]
+fn test_the_docs_index_counts_the_doors_as_ten() {
+    let index = read("docs/README.md");
+    assert!(
+        index.contains("all ten CLI doors"),
+        "the handbook index counts the doors as ten"
+    );
+}
+
+#[test]
+fn test_the_ci_builds_the_container_image() {
+    let ci = read(".github/workflows/ci.yml");
+    assert!(
+        ci.contains("docker build"),
+        "the CI workflow builds the container image"
+    );
+    assert!(
+        ci.contains("docker run"),
+        "the CI workflow runs a door from the container image"
+    );
+}

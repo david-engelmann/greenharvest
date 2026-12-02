@@ -46,9 +46,9 @@ docker build -t greenharvest .
 docker run --rm -v "$PWD:/work:ro" greenharvest --help
 ```
 
-## All Nine CLI Doors
+## All Ten CLI Doors
 
-Greenharvest exposes three primary operational doors (`ingest`, `plan`, and `restore`) and six deterministic cross-validation doors for CI verification.
+Greenharvest exposes three primary operational doors (`ingest`, `plan`, and `restore`), six deterministic cross-validation doors for CI verification, and a tenth door, `completions`, which prints a shell completion script for one of bash, zsh, fish, or powershell.
 
 ```text
 greenharvest ingest TABLE ... --out OUT
@@ -60,9 +60,10 @@ greenharvest validate-quarantine REPORT QUARANTINE
 greenharvest validate-remaining RECORDS REPORT REMAINING
 greenharvest validate-markdown REPORT MARKDOWN
 greenharvest validate-restore REMAINING QUARANTINE RESTORED
+greenharvest completions SHELL
 ```
 
-Every door exits `0` on success and exits `2` on usage refusal, malformed input, duplicate JSON keys, or validation mismatch.
+Every door exits `0` on success. Two policy switches answer at exit `1` so a calling pipeline can fail on the standing itself without reading the outputs. A `plan` run under `--strict-budget` exits `1` when the surviving and blocked runtime together exceed the budget, and an `ingest` run under `--fail-on-uncaught` exits `1` when a defect stands uncaught by every test. Every door exits `2` on usage refusal, malformed input, duplicate JSON keys, or validation mismatch.
 
 ## Step 1 Ingesting Defect Catch Tables
 
@@ -99,7 +100,7 @@ greenharvest ingest shard-1.json shard-2.json --out records.json
 greenharvest validate-ingest shard-1.json shard-2.json records.json
 ```
 
-During multi-table union ingestion, all shards must name the same `suite`, any test appearing in multiple shards must carry an identical positive integer `runtime_ms`, and `ingest` prints one diagnostic line to standard output for each defect that no test in any shard caught (`uncaught defect 'seed-03'`).
+During multi-table union ingestion, all shards must name the same `suite`, any test appearing in multiple shards must carry an identical positive integer `runtime_ms`, and `ingest` prints one diagnostic line to standard output for each defect that no test in any shard caught (`uncaught defect 'seed-03'`). Pass `--fail-on-uncaught` to the `ingest` door to exit `1` whenever a defect stands uncaught by every test, so a pipeline can fail on that standing without reading the diagnostic lines itself.
 
 ### Converting Sub-Millisecond Runner Timings
 
@@ -119,6 +120,8 @@ The `plan` door writes four deterministic files inside `--out-dir`
 - `report.md` containing the human-readable Markdown diet table and per-test hold or quarantine explanations.
 - `quarantine.json` in format `suitediet-quarantine/1` carrying the complete `tests` array proposed for quarantine.
 - `remaining.json` in format `suitediet-records/1` carrying the surviving tests (including any test below the budget line that was held because removing it would lose a defect).
+
+Two policy switches stand on the `plan` door. `--emit-quarantine-list PATH` writes the quarantined test names, one per line, to the path it names, after the four standing outputs stand written. `--strict-budget` exits `1` when the surviving and blocked runtime together exceed `--budget-ms`, so a pipeline can fail on that standing without reading the report itself.
 
 Verify every emitted artifact in CI with the four plan validators.
 
