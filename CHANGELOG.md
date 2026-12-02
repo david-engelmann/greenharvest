@@ -2,6 +2,10 @@
 
 All notable changes to greenharvest are recorded in this file.
 
+## 0.26.0 on 2026-12-02
+
+- Complete slice 26, the operator prose brought current with the binary and the shipped image exercised in CI. The guide counts ten doors and names the policy switches and the three exit standings, the formats document and the FAQ name the microsecond runtime field, and a docker job builds the committed Dockerfile and runs a door from the built image.
+
 ## 0.25.0 on 2026-12-01
 
 - Complete slice 25, cargo deny standing in CI against the deny.toml policy, and the PowerShell installer named in the README Install section.
