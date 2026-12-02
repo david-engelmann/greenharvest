@@ -1202,3 +1202,101 @@ fn test_the_man_page_and_citation_dates_stand_together_and_current() {
         "the citation release date matches the man page date"
     );
 }
+
+/// The guide's doors section, standing between its heading
+/// and the first step heading after it.
+fn guide_doors_section(guide: &str) -> &str {
+    let start = guide
+        .find("CLI Doors")
+        .expect("the guide carries a doors section");
+    let rest = &guide[start..];
+    let end = rest.find("\n## ").map(|at| at + 1).unwrap_or(rest.len());
+    &rest[..end]
+}
+
+#[test]
+fn test_the_guide_names_every_door_the_top_help_names() {
+    let guide = committed_text("docs/GUIDE.md");
+    let section = guide_doors_section(&guide);
+    for (name, _) in help_doors() {
+        let line = format!("greenharvest {name} ");
+        assert!(
+            section.contains(&line),
+            "the guide's doors section names the {name} door"
+        );
+    }
+}
+
+#[test]
+fn test_the_guide_names_the_policy_flags() {
+    let guide = committed_text("docs/GUIDE.md");
+    for flag in [
+        "--strict-budget",
+        "--emit-quarantine-list",
+        "--fail-on-uncaught",
+    ] {
+        assert!(guide.contains(flag), "the guide names the {flag} switch");
+    }
+}
+
+#[test]
+fn test_the_guide_names_the_exit_one_conditions() {
+    let guide = committed_text("docs/GUIDE.md");
+    let section = guide_doors_section(&guide);
+    assert!(
+        section.contains("exits `1`"),
+        "the guide's doors section names exit 1"
+    );
+    assert!(
+        section.contains("--strict-budget"),
+        "the exit passage names the strict budget condition"
+    );
+    assert!(
+        section.contains("--fail-on-uncaught"),
+        "the exit passage names the uncaught defect condition"
+    );
+}
+
+#[test]
+fn test_the_formats_name_the_microsecond_runtime_field() {
+    let formats = committed_text("docs/FORMATS.md");
+    let catch_rules = formats
+        .split("## 1.")
+        .nth(1)
+        .expect("the formats document carries the catch table section")
+        .split("## 2.")
+        .next()
+        .expect("the catch table section stands before the records section");
+    let records_rules = formats
+        .split("## 2.")
+        .nth(1)
+        .expect("the formats document carries the records section")
+        .split("## 3.")
+        .next()
+        .expect("the records section stands before the quarantine section");
+    assert!(
+        catch_rules.contains("runtime_us"),
+        "the catch table field rules name runtime_us"
+    );
+    assert!(
+        records_rules.contains("runtime_us"),
+        "the records field rules name runtime_us"
+    );
+    assert!(
+        formats.contains("ceiling"),
+        "the formats document states the ceiling conversion"
+    );
+}
+
+#[test]
+fn test_the_faq_names_the_microsecond_field() {
+    let faq = committed_text("docs/FAQ.md");
+    let answer = faq
+        .split("## How should I handle sub-millisecond")
+        .nth(1)
+        .expect("the FAQ carries the sub-millisecond answer");
+    assert!(
+        answer.contains("runtime_us"),
+        "the sub-millisecond answer names runtime_us"
+    );
+}

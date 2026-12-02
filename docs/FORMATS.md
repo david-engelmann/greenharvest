@@ -29,7 +29,7 @@ Defect-keyed input table accepted by `greenharvest ingest` and `greenharvest val
 
 - `format` must equal `"greenharvest-catch-table/1"`.
 - `suite` must be a non-empty string, and all tables passed to a multi-shard `ingest` call must carry the exact same `suite`.
-- `tests` lists distinct non-empty test `name` strings with strictly positive integer `runtime_ms` (`>= 1`). Across multiple shards, any shared test name must carry the exact same `runtime_ms`.
+- `tests` lists distinct non-empty test `name` strings, each carrying exactly one runtime field, either strictly positive integer `runtime_ms` (`>= 1`) or strictly positive integer `runtime_us` (`>= 1`) in whole microseconds, and a test carrying both fields or neither refuses. A `runtime_us` value converts to milliseconds by the ceiling, `(runtime_us + 999) / 1000` in exact integer arithmetic, and the converted value is the test's runtime for every later standing. Across multiple shards, any shared test name must carry the exact same runtime, compared as converted values, so the two spellings of one runtime agree.
 - `catches` lists distinct non-empty `defect` strings within a single table, where every entry in `caught_by` must name a test declared in the unioned `tests` set across the supplied tables.
 
 ## 2. `suitediet-records/1`
@@ -54,7 +54,7 @@ Test-keyed suite record format consumed by `plan`, emitted as `remaining.json` b
 
 - `format` must equal `"suitediet-records/1"`.
 - `suite` must be a non-empty string.
-- `tests` contains test objects sorted canonically on emission, each with non-empty `name`, integer `runtime_ms >= 1`, and `caught` holding distinct non-empty defect identifier strings. When passed to `plan`, `tests` must contain at least one test.
+- `tests` contains test objects sorted canonically on emission, each with non-empty `name`, exactly one runtime field standing as either integer `runtime_ms >= 1` or integer `runtime_us >= 1` in whole microseconds and converting to milliseconds by the ceiling, and `caught` holding distinct non-empty defect identifier strings. A test carrying both runtime fields or neither refuses. Every document the tool writes carries `runtime_ms` alone, the microsecond spelling standing as an input spelling only. When passed to `plan`, `tests` must contain at least one test.
 
 ## 3. `suitediet-quarantine/1`
 
