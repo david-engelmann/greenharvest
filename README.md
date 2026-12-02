@@ -51,7 +51,7 @@ Suites grow in one direction forever, because deletion feels riskier than bloat 
 
 ## Install
 
-Install from source with Cargo (Rust `1.65` or newer), install checksum-verified prebuilt archives on Linux and macOS (`x86_64` and `aarch64`) via `install.sh`, or download prebuilt archives via `cargo-binstall` once release archives are attached (`v0.16.0` and `v0.17.0` onward, with Windows `.zip` archives on the [Releases](https://github.com/david-engelmann/greenharvest/releases) page).
+Install from source with Cargo (Rust `1.65` or newer), install checksum-verified prebuilt archives on Linux and macOS (`x86_64` and `aarch64`) via `install.sh`, or download prebuilt archives via `cargo-binstall` once release archives are attached (`v0.16.0` and `v0.17.0` onward, with Windows `.zip` archives on the [Releases](https://github.com/david-engelmann/greenharvest/releases) page). On Windows, install the zip archive with the checksum-verifying PowerShell installer at `install.ps1`.
 
 ```sh
 cargo install --git https://github.com/david-engelmann/greenharvest --locked
@@ -61,6 +61,10 @@ cargo install --git https://github.com/david-engelmann/greenharvest --locked
 curl -fsSL https://raw.githubusercontent.com/david-engelmann/greenharvest/main/install.sh | sh
 export PATH="$HOME/.local/bin:$PATH"
 cargo binstall --git https://github.com/david-engelmann/greenharvest greenharvest
+```
+
+```powershell
+irm https://raw.githubusercontent.com/david-engelmann/greenharvest/main/install.ps1 | iex
 ```
 
 ## Quickstart

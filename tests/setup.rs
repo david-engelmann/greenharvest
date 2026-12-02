@@ -79,3 +79,42 @@ fn test_the_changelog_head_entry_matches_the_crate_version() {
         "the changelog head entry {head_entry} names the crate version"
     );
 }
+
+#[test]
+fn test_the_ci_carries_a_cargo_deny_job() {
+    let ci = read(".github/workflows/ci.yml");
+    assert!(
+        ci.contains("EmbarkStudios/cargo-deny-action"),
+        "the CI workflow carries the cargo deny action"
+    );
+    assert!(
+        ci.contains("command: check"),
+        "the deny job runs the check command"
+    );
+}
+
+#[test]
+fn test_the_readme_names_the_powershell_installer() {
+    let readme = read("README.md");
+    let install = readme
+        .split("## Install")
+        .nth(1)
+        .expect("the README carries an Install section")
+        .split("## Quickstart")
+        .next()
+        .expect("the Install section stands before Quickstart");
+    assert!(
+        install.contains("install.ps1"),
+        "the Install section names the PowerShell installer"
+    );
+    assert!(
+        install.contains("```powershell"),
+        "the Install section carries a PowerShell block"
+    );
+    assert!(
+        install.contains(
+            "irm https://raw.githubusercontent.com/david-engelmann/greenharvest/main/install.ps1 | iex"
+        ),
+        "the Install section carries the installer's one-line command"
+    );
+}
