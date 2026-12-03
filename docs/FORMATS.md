@@ -2,7 +2,7 @@
 
 Greenharvest reads and writes four versioned JSON formats and one deterministic Markdown report format. Every JSON reader refuses duplicate object keys at any depth and enforces a `4000` nesting ceiling, and every JSON writer emits canonical sorted-key output with a trailing newline.
 
-Historical format note. Greenharvest began under the seed name `suitediet` before its repository rename, so `suitediet-records/1`, `suitediet-quarantine/1`, `suitediet-report/1`, and the `# suitediet diet report` Markdown heading stand verbatim by contract for wire compatibility, while the Slice 3 catch-table front end uses `greenharvest-catch-table/1`.
+The record, quarantine, and Markdown report documents use the format identifiers `suitediet-records/1`, `suitediet-quarantine/1`, `suitediet-report/1`, and the heading `# suitediet diet report`. Those strings are the values the tool reads and writes today. The catch-table format uses `greenharvest-catch-table/1`.
 
 ## 1. `greenharvest-catch-table/1`
 

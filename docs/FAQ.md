@@ -16,10 +16,6 @@ Suppose `test_a` shares a defect across `3` catchers and runs in `70 ms` (`1 / 2
 
 Suppose `test_epsilon` (`260 ms`, value `0.001923`) and `test_zeta` (`240 ms`, value `0.002083`) both catch defect `d6` and both fall below the `600 ms` budget cut line in `examples/records.json`. Greenharvest evaluates removals from lowest value upward. First, `test_epsilon` is quarantined safely because `test_zeta` still stands among the tests catching `d6`. Next, when `test_zeta` is evaluated, `test_epsilon` is already quarantined, making `test_zeta` the *last remaining* catcher of `d6`. Greenharvest therefore holds `test_zeta` (`disposition = "blocked"`) and keeps the faster of the two overlapping tests.
 
-## Why do format names start with `suitediet-` while the catch table uses `greenharvest-`?
-
-The repository was seeded under the working name `suitediet` before being renamed to `greenharvest`. Under the Gate Truth contract discipline, pinned wire identifiers (`suitediet-records/1`, `suitediet-quarantine/1`, `suitediet-report/1`, and `# suitediet diet report`) remain immutable so recorded conformance corpora and downstream consumers never break, while formats introduced after the rename (`greenharvest-catch-table/1`) carry the `greenharvest-` stem.
-
 ## How should I handle sub-millisecond unit tests that report `0 ms`?
 
 `suitediet-records/1`, `greenharvest-catch-table/1`, and `--budget-ms` require strictly positive integers (`>= 1`) so value per unit time (`weighted_catches / runtime_ms`) is never division by zero. A test entry may carry the field `runtime_us`, a strictly positive whole number of microseconds, in place of `runtime_ms`, and the reading converts it to milliseconds by the ceiling, so a measurement of four hundred microseconds stands at `1` millisecond and no runtime is understated. Carry sub-millisecond measurements in `runtime_us` where the producer can emit the field. Where it cannot, clamp sub-millisecond measurements to `1` (`max(1, round(seconds * 1000))`) or scale all durations and `--budget-ms` to microseconds (`max(1, round(seconds * 1_000_000))`) consistently.
