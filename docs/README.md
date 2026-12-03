@@ -11,7 +11,7 @@ Greenharvest asks which tests earn their CI runtime by ranking measured defect c
 
 ## Handbook Contents
 
-- [Operator Guide](GUIDE.md) Step-by-step installation, all nine CLI doors, catch-table sharding, test-runner quarantine integration, and GitHub Actions workflows.
+- [Operator Guide](GUIDE.md) Step-by-step installation, all ten CLI doors, catch-table sharding, test-runner quarantine integration, and GitHub Actions workflows.
 - [Architecture](ARCHITECTURE.md) Exact `BigInt` rational ranking, budget cut-line and holdout block mechanics, parser bounds, and Gate Truth suite boundaries.
 - [Wire Formats](FORMATS.md) Deterministic JSON and Markdown schemas across `suitediet-records/1`, `suitediet-quarantine/1`, `suitediet-report/1`, and `greenharvest-catch-table/1`.
 - [Performance](PERFORMANCE.md) Measured synthetic throughput, latency charts, and reproducible `scripts/bench.py` harness.

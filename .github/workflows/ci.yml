@@ -31,3 +31,21 @@ jobs:
         env:
           RUSTDOCFLAGS: -D warnings
         run: cargo doc --no-deps --offline
+
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run cargo deny check against deny.toml
+        uses: EmbarkStudios/cargo-deny-action@v2
+        with:
+          command: check
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the container image
+        run: docker build -t greenharvest .
+      - name: Run a door from the container image
+        run: docker run --rm -v "$PWD:/work:ro" greenharvest validate-markdown examples/report.json examples/report.md

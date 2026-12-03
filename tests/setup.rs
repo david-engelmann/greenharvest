@@ -79,3 +79,64 @@ fn test_the_changelog_head_entry_matches_the_crate_version() {
         "the changelog head entry {head_entry} names the crate version"
     );
 }
+
+#[test]
+fn test_the_ci_carries_a_cargo_deny_job() {
+    let ci = read(".github/workflows/ci.yml");
+    assert!(
+        ci.contains("EmbarkStudios/cargo-deny-action"),
+        "the CI workflow carries the cargo deny action"
+    );
+    assert!(
+        ci.contains("command: check"),
+        "the deny job runs the check command"
+    );
+}
+
+#[test]
+fn test_the_readme_names_the_powershell_installer() {
+    let readme = read("README.md");
+    let install = readme
+        .split("## Install")
+        .nth(1)
+        .expect("the README carries an Install section")
+        .split("## Quickstart")
+        .next()
+        .expect("the Install section stands before Quickstart");
+    assert!(
+        install.contains("install.ps1"),
+        "the Install section names the PowerShell installer"
+    );
+    assert!(
+        install.contains("```powershell"),
+        "the Install section carries a PowerShell block"
+    );
+    assert!(
+        install.contains(
+            "irm https://raw.githubusercontent.com/david-engelmann/greenharvest/main/install.ps1 | iex"
+        ),
+        "the Install section carries the installer's one-line command"
+    );
+}
+
+#[test]
+fn test_the_docs_index_counts_the_doors_as_ten() {
+    let index = read("docs/README.md");
+    assert!(
+        index.contains("all ten CLI doors"),
+        "the handbook index counts the doors as ten"
+    );
+}
+
+#[test]
+fn test_the_ci_builds_the_container_image() {
+    let ci = read(".github/workflows/ci.yml");
+    assert!(
+        ci.contains("docker build"),
+        "the CI workflow builds the container image"
+    );
+    assert!(
+        ci.contains("docker run"),
+        "the CI workflow runs a door from the container image"
+    );
+}

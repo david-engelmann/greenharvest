@@ -196,3 +196,12 @@ test_the_man_page_names_every_flag_the_help_names rust-test tests/cli.rs
 test_the_man_page_exit_status_names_the_exit_one_conditions rust-test tests/cli.rs
 test_the_man_page_places_each_flag_on_its_door rust-test tests/cli.rs
 test_the_man_page_and_citation_dates_stand_together_and_current rust-test tests/cli.rs
+test_the_ci_carries_a_cargo_deny_job rust-test tests/setup.rs
+test_the_readme_names_the_powershell_installer rust-test tests/setup.rs
+test_the_guide_names_every_door_the_top_help_names rust-test tests/cli.rs
+test_the_guide_names_the_policy_flags rust-test tests/cli.rs
+test_the_guide_names_the_exit_one_conditions rust-test tests/cli.rs
+test_the_formats_name_the_microsecond_runtime_field rust-test tests/cli.rs
+test_the_faq_names_the_microsecond_field rust-test tests/cli.rs
+test_the_docs_index_counts_the_doors_as_ten rust-test tests/setup.rs
+test_the_ci_builds_the_container_image rust-test tests/setup.rs
