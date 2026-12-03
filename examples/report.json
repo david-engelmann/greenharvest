@@ -10,7 +10,7 @@
     "test_zeta"
   ],
   "budget_ms": 600,
-  "format": "suitediet-report/1",
+  "format": "greenharvest-report/1",
   "quarantined": [
     "test_epsilon",
     "test_eta"

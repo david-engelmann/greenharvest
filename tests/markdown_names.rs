@@ -23,7 +23,7 @@ fn rendered(records: &str) -> String {
 
 fn records_with_name(name_json: &str) -> String {
     format!(
-        "{{\"format\": \"suitediet-records/1\", \"suite\": \"probe\", \"tests\": [
+        "{{\"format\": \"greenharvest-records/1\", \"suite\": \"probe\", \"tests\": [
           {{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}},
           {{\"name\": {}, \"runtime_ms\": 50, \"caught\": [\"d1\"]}}
         ]}}",
@@ -67,7 +67,7 @@ fn test_a_line_break_in_a_ranking_name_stands_as_a_space() {
 
 #[test]
 fn test_a_pipe_in_a_suite_name_stands_as_itself_in_the_prose() {
-    let records = "{\"format\": \"suitediet-records/1\", \"suite\": \"suite|x\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}]}";
+    let records = "{\"format\": \"greenharvest-records/1\", \"suite\": \"suite|x\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}]}";
     let md = rendered(records);
     assert!(
         md.contains("The suite suite|x under a budget"),
@@ -77,7 +77,7 @@ fn test_a_pipe_in_a_suite_name_stands_as_itself_in_the_prose() {
 
 #[test]
 fn test_a_line_break_in_a_suite_name_stands_as_a_space() {
-    let records = "{\"format\": \"suitediet-records/1\", \"suite\": \"suite\\nx\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}]}";
+    let records = "{\"format\": \"greenharvest-records/1\", \"suite\": \"suite\\nx\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}]}";
     let md = rendered(records);
     assert!(
         md.contains("The suite suite x under a budget"),
@@ -89,8 +89,8 @@ fn test_a_line_break_in_a_suite_name_stands_as_a_space() {
 fn test_a_line_break_in_a_pack_name_stands_as_a_space() {
     // The budget cuts the second test, which catches
     // nothing, so a removal pack names it.
-    let records = "{\"format\": \"suitediet-records/1\", \"suite\": \"probe\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}, {\"name\": \"idle\\none\", \"runtime_ms\": 50, \"caught\": []}]}";
-    let plain = "{\"format\": \"suitediet-records/1\", \"suite\": \"probe\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}, {\"name\": \"idle one\", \"runtime_ms\": 50, \"caught\": []}]}";
+    let records = "{\"format\": \"greenharvest-records/1\", \"suite\": \"probe\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}, {\"name\": \"idle\\none\", \"runtime_ms\": 50, \"caught\": []}]}";
+    let plain = "{\"format\": \"greenharvest-records/1\", \"suite\": \"probe\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}, {\"name\": \"idle one\", \"runtime_ms\": 50, \"caught\": []}]}";
     let render_at = |text: &str, budget: &str| {
         let set = read_records_text(text).expect("the records read");
         let plan = build_plan(&set, &parse_budget(budget).expect("the budget parses"))
@@ -114,7 +114,7 @@ fn test_a_line_break_in_a_defect_name_stands_as_a_space() {
     // The budget cuts the slower test, whose only defect
     // the standing test also catches, so the pack's
     // overlap sentence names the defect.
-    let records = "{\"format\": \"suitediet-records/1\", \"suite\": \"probe\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d\\n1\"]}, {\"name\": \"beta\", \"runtime_ms\": 900, \"caught\": [\"d\\n1\"]}]}";
+    let records = "{\"format\": \"greenharvest-records/1\", \"suite\": \"probe\", \"tests\": [{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d\\n1\"]}, {\"name\": \"beta\", \"runtime_ms\": 900, \"caught\": [\"d\\n1\"]}]}";
     let set = read_records_text(records).expect("the records read");
     let plan = build_plan(&set, &parse_budget("100").expect("the budget parses"))
         .expect("the plan builds");

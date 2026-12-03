@@ -1,4 +1,4 @@
-# suitediet diet report
+# greenharvest diet report
 
 The suite synthetic-suite under a budget of 600 milliseconds. The survivors stand at 465 milliseconds of runtime.
 

@@ -2,7 +2,7 @@
 
 ## Does Greenharvest delete test files from my repository?
 
-No. Greenharvest never deletes or modifies source or test files. Every proposed removal is written to `quarantine.json` (`suitediet-quarantine/1`) alongside `remaining.json` (`suitediet-records/1`). Test runners read `quarantine.json` (`tests` list) to skip quarantined tests on fast pull-request jobs, and `greenharvest restore` reproduces the pre-diet record set in canonical written form (sorted keys, two-space indentation, and trailing newline) at any time.
+No. Greenharvest never deletes or modifies source or test files. Every proposed removal is written to `quarantine.json` (`greenharvest-quarantine/1`) alongside `remaining.json` (`greenharvest-records/1`). Test runners read `quarantine.json` (`tests` list) to skip quarantined tests on fast pull-request jobs, and `greenharvest restore` reproduces the pre-diet record set in canonical written form (sorted keys, two-space indentation, and trailing newline) at any time.
 
 ## Why can total runtime in `remaining.json` exceed `--budget-ms`?
 
@@ -18,7 +18,7 @@ Suppose `test_epsilon` (`260 ms`, value `0.001923`) and `test_zeta` (`240 ms`, v
 
 ## How should I handle sub-millisecond unit tests that report `0 ms`?
 
-`suitediet-records/1`, `greenharvest-catch-table/1`, and `--budget-ms` require strictly positive integers (`>= 1`) so value per unit time (`weighted_catches / runtime_ms`) is never division by zero. A test entry may carry the field `runtime_us`, a strictly positive whole number of microseconds, in place of `runtime_ms`, and the reading converts it to milliseconds by the ceiling, so a measurement of four hundred microseconds stands at `1` millisecond and no runtime is understated. Carry sub-millisecond measurements in `runtime_us` where the producer can emit the field. Where it cannot, clamp sub-millisecond measurements to `1` (`max(1, round(seconds * 1000))`) or scale all durations and `--budget-ms` to microseconds (`max(1, round(seconds * 1_000_000))`) consistently.
+`greenharvest-records/1`, `greenharvest-catch-table/1`, and `--budget-ms` require strictly positive integers (`>= 1`) so value per unit time (`weighted_catches / runtime_ms`) is never division by zero. A test entry may carry the field `runtime_us`, a strictly positive whole number of microseconds, in place of `runtime_ms`, and the reading converts it to milliseconds by the ceiling, so a measurement of four hundred microseconds stands at `1` millisecond and no runtime is understated. Carry sub-millisecond measurements in `runtime_us` where the producer can emit the field. Where it cannot, clamp sub-millisecond measurements to `1` (`max(1, round(seconds * 1000))`) or scale all durations and `--budget-ms` to microseconds (`max(1, round(seconds * 1_000_000))`) consistently.
 
 ## How do I check that a restore matches the input record set?
 

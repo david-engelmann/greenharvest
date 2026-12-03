@@ -19,7 +19,7 @@ use crate::quarantine::remaining_records;
 use crate::ranking::render_value;
 use crate::render::{canonical_text, repr_string, repr_value};
 
-pub const REPORT_FORMAT: &str = "suitediet-report/1";
+pub const REPORT_FORMAT: &str = "greenharvest-report/1";
 
 fn text(value: &str) -> JsonValue {
     JsonValue::Text(value.to_string())
@@ -309,7 +309,7 @@ fn markdown_cell(text: &str) -> String {
 
 pub fn markdown_text(report: &JsonValue) -> String {
     let mut lines: Vec<String> = Vec::new();
-    lines.push("# suitediet diet report".to_string());
+    lines.push("# greenharvest diet report".to_string());
     lines.push(String::new());
     lines.push(format!(
         "The suite {} under a budget of {} milliseconds. The survivors stand at {} milliseconds of runtime.",

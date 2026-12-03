@@ -42,7 +42,7 @@ impl Drop for Scratch {
 /// and whose plan at a budget of 5 quarantines gamma as
 /// well.
 const RECORDS: &str = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "quarantine validation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 100, "caught": ["d1"]},

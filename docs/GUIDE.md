@@ -67,7 +67,7 @@ Every door exits `0` on success. Two policy switches answer at exit `1` so a cal
 
 ## Step 1 Ingesting Defect Catch Tables
 
-When mutation runs or `canaryfield` defect plantings execute across sharded CI jobs, each shard can record a defect-keyed table in format `greenharvest-catch-table/1`. Pass one or more shard files to `greenharvest ingest` to transpose and union them into a single `suitediet-records/1` file.
+When mutation runs or `canaryfield` defect plantings execute across sharded CI jobs, each shard can record a defect-keyed table in format `greenharvest-catch-table/1`. Pass one or more shard files to `greenharvest ingest` to transpose and union them into a single `greenharvest-records/1` file.
 
 ```json
 {
@@ -116,10 +116,10 @@ greenharvest plan examples/records.json --budget-ms 600 --out-dir /tmp/gh-plan
 
 The `plan` door writes four deterministic files inside `--out-dir`
 
-- `report.json` in format `suitediet-report/1` containing the full ranking, `survivors`, `below_the_line`, `quarantined`, `blocked`, `removal_packs`, and `totals`.
+- `report.json` in format `greenharvest-report/1` containing the full ranking, `survivors`, `below_the_line`, `quarantined`, `blocked`, `removal_packs`, and `totals`.
 - `report.md` containing the human-readable Markdown diet table and per-test hold or quarantine explanations.
-- `quarantine.json` in format `suitediet-quarantine/1` carrying the complete `tests` array proposed for quarantine.
-- `remaining.json` in format `suitediet-records/1` carrying the surviving tests (including any test below the budget line that was held because removing it would lose a defect).
+- `quarantine.json` in format `greenharvest-quarantine/1` carrying the complete `tests` array proposed for quarantine.
+- `remaining.json` in format `greenharvest-records/1` carrying the surviving tests (including any test below the budget line that was held because removing it would lose a defect).
 
 Two policy switches stand on the `plan` door. `--emit-quarantine-list PATH` writes the quarantined test names, one per line, to the path it names, after the four standing outputs stand written. `--strict-budget` exits `1` when the surviving and blocked runtime together exceed `--budget-ms`, so a pipeline can fail on that standing without reading the report itself.
 
@@ -138,7 +138,7 @@ Greenharvest never deletes test files. Instead, check `quarantine.json` into you
 
 ### Pytest Quarantine Hook (`conftest.py`)
 
-When generating catch tables or `suitediet-records/1` files from `pytest`, record each test's full `pytest` node ID (for example `tests/test_billing.py::test_invoice_rounding`) as its `name` so `quarantine.json` identifies every test uniquely across files. Then add a collection hook in `conftest.py` that matches `item.nodeid` against `ci/quarantine.json` (`tests` array) unless `RUN_QUARANTINED=1` is set, ensuring a retained test in another file that shares a bare function name is never skipped.
+When generating catch tables or `greenharvest-records/1` files from `pytest`, record each test's full `pytest` node ID (for example `tests/test_billing.py::test_invoice_rounding`) as its `name` so `quarantine.json` identifies every test uniquely across files. Then add a collection hook in `conftest.py` that matches `item.nodeid` against `ci/quarantine.json` (`tests` array) unless `RUN_QUARANTINED=1` is set, ensuring a retained test in another file that shares a bare function name is never skipped.
 
 ```python
 import json
@@ -167,7 +167,7 @@ def pytest_collection_modifyitems(config, items):
 
 ## Step 4 Lossless Restoration
 
-To reverse a quarantine and reproduce the pre-diet `suitediet-records/1` record set in canonical written form (sorted keys, two-space indentation, and trailing newline), run `greenharvest restore`, verify with `validate-restore`, and remove or empty `ci/quarantine.json` so pull-request runs immediately execute the restored tests again.
+To reverse a quarantine and reproduce the pre-diet `greenharvest-records/1` record set in canonical written form (sorted keys, two-space indentation, and trailing newline), run `greenharvest restore`, verify with `validate-restore`, and remove or empty `ci/quarantine.json` so pull-request runs immediately execute the restored tests again.
 
 ```sh
 greenharvest restore /tmp/gh-plan/remaining.json /tmp/gh-plan/quarantine.json --out /tmp/gh-plan/restored.json

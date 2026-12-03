@@ -6,7 +6,7 @@ Security fixes land on the latest `0.16.x` and subsequent `0.x` release line on 
 
 ## Security Model
 
-Greenharvest makes zero network calls, spawns zero external processes, and deletes no files from disk. It reads local JSON and Markdown files supplied on the command line, enforces strict duplicate-JSON-key refusal and a `4000` nesting depth bound across its pure-Rust parser, compares value scores on exact arbitrary-precision rationals (`BigInt`), and routes every proposed suite removal through a reversible `suitediet-quarantine/1` document while blocking any removal that would lose a uniquely caught defect. Never commit real test telemetry, internal repository paths, or private defect logs into test fixtures.
+Greenharvest makes zero network calls, spawns zero external processes, and deletes no files from disk. It reads local JSON and Markdown files supplied on the command line, enforces strict duplicate-JSON-key refusal and a `4000` nesting depth bound across its pure-Rust parser, compares value scores on exact arbitrary-precision rationals (`BigInt`), and routes every proposed suite removal through a reversible `greenharvest-quarantine/1` document while blocking any removal that would lose a uniquely caught defect. Never commit real test telemetry, internal repository paths, or private defect logs into test fixtures.
 
 ## Reporting a Vulnerability
 

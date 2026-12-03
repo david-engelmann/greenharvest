@@ -20,7 +20,7 @@ fn rendered(records: &str) -> String {
 
 fn records_with_name(name_json: &str) -> String {
     format!(
-        "{{\"format\": \"suitediet-records/1\", \"suite\": \"probe\", \"tests\": [
+        "{{\"format\": \"greenharvest-records/1\", \"suite\": \"probe\", \"tests\": [
           {{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}},
           {{\"name\": {}, \"runtime_ms\": 50, \"caught\": [\"d1\"]}}
         ]}}",
@@ -30,7 +30,7 @@ fn records_with_name(name_json: &str) -> String {
 
 fn records_with_suite(suite_json: &str) -> String {
     format!(
-        "{{\"format\": \"suitediet-records/1\", \"suite\": {}, \"tests\": [
+        "{{\"format\": \"greenharvest-records/1\", \"suite\": {}, \"tests\": [
           {{\"name\": \"alpha\", \"runtime_ms\": 100, \"caught\": [\"d1\"]}}
         ]}}",
         suite_json

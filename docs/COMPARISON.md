@@ -6,7 +6,7 @@ Test suites accumulate redundant, slow checks for years because teams lack an ev
 
 | Approach | Primary goal | Uses defect-catch evidence? | Guarantees zero lost catches? | Reversible quarantine record? | Offline & deterministic? |
 | --- | --- | --- | --- | --- | --- |
-| **greenharvest** | Retire low-value tests safely under a runtime budget | Yes (planted canaries and mutants) | Yes (unique-catcher holdout block) | Yes (`suitediet-quarantine/1`) | Yes (exact `BigInt` rationals) |
+| **greenharvest** | Retire low-value tests safely under a runtime budget | Yes (planted canaries and mutants) | Yes (unique-catcher holdout block) | Yes (`greenharvest-quarantine/1`) | Yes (exact `BigInt` rationals) |
 | Dynamic test-impact selection (`pytest-testmon`, Bazel) | Choose which tests to run per diff | No (code or dependency graph) | No (skips unmapped transitive paths) | No | Varies |
 | Line or branch coverage pruning | Spot uncovered lines or duplicate line hits | No (execution reachability only) | No (assertion-free tests hit lines) | No | Yes |
 | Standalone mutation frameworks (`mutmut`, `cargo-mutants`) | Generate mutants and score tests | Produces raw kill data | No cut-line or quarantine planner | No | Local runner |

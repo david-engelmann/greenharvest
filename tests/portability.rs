@@ -21,9 +21,9 @@ fn scratch_dir(tag: &str) -> PathBuf {
 #[test]
 fn crate_root_reexports_round_trip() {
     assert_eq!(CATCH_TABLE_FORMAT, "greenharvest-catch-table/1");
-    assert_eq!(RECORDS_FORMAT, "suitediet-records/1");
-    assert_eq!(QUARANTINE_FORMAT, "suitediet-quarantine/1");
-    assert_eq!(REPORT_FORMAT, "suitediet-report/1");
+    assert_eq!(RECORDS_FORMAT, "greenharvest-records/1");
+    assert_eq!(QUARANTINE_FORMAT, "greenharvest-quarantine/1");
+    assert_eq!(REPORT_FORMAT, "greenharvest-report/1");
 
     let table_a = "{\"format\": \"greenharvest-catch-table/1\", \"suite\": \"demo\", \
         \"tests\": [{\"name\": \"t1\", \"runtime_ms\": 5}], \
@@ -59,7 +59,7 @@ fn plan_trims_trailing_backslash_in_out_dir_refusal() {
     let records = dir.join("records.json");
     std::fs::write(
         &records,
-        "{\"format\": \"suitediet-records/1\", \"suite\": \"s\", \
+        "{\"format\": \"greenharvest-records/1\", \"suite\": \"s\", \
          \"tests\": [{\"name\": \"t1\", \"runtime_ms\": 10, \"caught\": [\"d1\"]}]}\n",
     )
     .expect("records write");

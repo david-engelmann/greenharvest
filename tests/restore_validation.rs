@@ -38,7 +38,7 @@ impl Drop for Scratch {
 /// The remaining records of the suite, two tests standing
 /// after a plan quarantined the third.
 const REMAINING: &str = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "restore validation suite",
   "tests": [
     {"name": "beta", "runtime_ms": 50, "caught": ["d1"]},
@@ -49,7 +49,7 @@ const REMAINING: &str = r#"{
 /// The quarantine record of that plan, the one test it
 /// removed with the record it was removed under.
 const QUARANTINE: &str = r#"{
-  "format": "suitediet-quarantine/1",
+  "format": "greenharvest-quarantine/1",
   "suite": "restore validation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]}
@@ -60,7 +60,7 @@ const QUARANTINE: &str = r#"{
 /// with its keys shuffled and its tests standing out of
 /// name order, so the pin proves the comparison stands
 /// over values and not over spelling.
-const RESTORED: &str = r#"{"tests": [{"caught": ["d1"], "runtime_ms": 50, "name": "beta"}, {"name": "gamma", "runtime_ms": 10, "caught": []}, {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]}], "suite": "restore validation suite", "format": "suitediet-records/1"}"#;
+const RESTORED: &str = r#"{"tests": [{"caught": ["d1"], "runtime_ms": 50, "name": "beta"}, {"name": "gamma", "runtime_ms": 10, "caught": []}, {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]}], "suite": "restore validation suite", "format": "greenharvest-records/1"}"#;
 
 const DISAGREEMENT: &str =
     "the restored record set disagrees with the remaining records and the quarantine record";
@@ -127,7 +127,7 @@ fn test_a_restored_set_with_an_altered_caught_list_is_refused() {
 #[test]
 fn test_a_restored_set_missing_a_quarantined_test_is_refused() {
     let scratch = Scratch::new("missing");
-    let missing = r#"{"format": "suitediet-records/1", "suite": "restore validation suite", "tests": [{"name": "beta", "runtime_ms": 50, "caught": ["d1"]}, {"name": "gamma", "runtime_ms": 10, "caught": []}]}"#;
+    let missing = r#"{"format": "greenharvest-records/1", "suite": "restore validation suite", "tests": [{"name": "beta", "runtime_ms": 50, "caught": ["d1"]}, {"name": "gamma", "runtime_ms": 10, "caught": []}]}"#;
     let output = validate(&scratch, REMAINING, QUARANTINE, missing);
     assert_eq!(output.status.code(), Some(2));
     assert!(
@@ -170,7 +170,7 @@ fn test_a_restored_set_naming_the_wrong_suite_is_refused() {
 #[test]
 fn test_a_restored_set_from_another_quarantine_is_refused() {
     let scratch = Scratch::new("another");
-    let other_restored = r#"{"format": "suitediet-records/1", "suite": "restore validation suite", "tests": [{"name": "beta", "runtime_ms": 50, "caught": ["d1"]}, {"name": "delta", "runtime_ms": 5, "caught": ["d4"]}, {"name": "gamma", "runtime_ms": 10, "caught": []}]}"#;
+    let other_restored = r#"{"format": "greenharvest-records/1", "suite": "restore validation suite", "tests": [{"name": "beta", "runtime_ms": 50, "caught": ["d1"]}, {"name": "delta", "runtime_ms": 5, "caught": ["d4"]}, {"name": "gamma", "runtime_ms": 10, "caught": []}]}"#;
     let output = validate(&scratch, REMAINING, QUARANTINE, other_restored);
     assert_eq!(output.status.code(), Some(2));
     assert!(
@@ -184,7 +184,7 @@ fn test_a_restored_set_from_another_quarantine_is_refused() {
 fn test_a_pair_that_cannot_stand_together_is_refused_in_the_restore_words() {
     let scratch = Scratch::new("collision");
     let remaining_with_alpha = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "restore validation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]},
@@ -205,7 +205,7 @@ fn test_a_pair_that_cannot_stand_together_is_refused_in_the_restore_words() {
 fn test_an_empty_quarantine_restores_to_the_remaining_set_and_validates() {
     let scratch = Scratch::new("empty");
     let empty_quarantine = r#"{
-  "format": "suitediet-quarantine/1",
+  "format": "greenharvest-quarantine/1",
   "suite": "restore validation suite",
   "tests": []
 }"#;
@@ -217,14 +217,14 @@ fn test_an_empty_quarantine_restores_to_the_remaining_set_and_validates() {
 /// The empty remaining set, the emptiest suite the
 /// readings accept.
 const EMPTY_REMAINING: &str = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "restore validation suite",
   "tests": []
 }"#;
 
 /// The empty quarantine record standing with it.
 const EMPTY_QUARANTINE: &str = r#"{
-  "format": "suitediet-quarantine/1",
+  "format": "greenharvest-quarantine/1",
   "suite": "restore validation suite",
   "tests": []
 }"#;
@@ -255,7 +255,7 @@ fn test_an_empty_pair_round_trips_through_restore_and_validates() {
 fn test_an_empty_restored_set_against_a_standing_pair_is_refused() {
     let scratch = Scratch::new("emptiness");
     let empty_restored =
-        r#"{"format": "suitediet-records/1", "suite": "restore validation suite", "tests": []}"#;
+        r#"{"format": "greenharvest-records/1", "suite": "restore validation suite", "tests": []}"#;
     let output = validate(&scratch, REMAINING, QUARANTINE, empty_restored);
     assert_eq!(output.status.code(), Some(2));
     assert!(
