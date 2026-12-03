@@ -178,6 +178,17 @@ rm -f ci/quarantine.json
 
 Note that `validate-restore` requires at least one test across `remaining.json` and `quarantine.json` so non-empty suites round-trip cleanly.
 
+The same restore path is exercised on the bundled fixture.
+
+```
+greenharvest plan examples/records.json --budget-ms 600 --out-dir /tmp/gh-plan
+greenharvest restore /tmp/gh-plan/remaining.json /tmp/gh-plan/quarantine.json --out /tmp/gh-plan/restored.json
+greenharvest validate-restore /tmp/gh-plan/remaining.json /tmp/gh-plan/quarantine.json /tmp/gh-plan/restored.json
+diff examples/records.json /tmp/gh-plan/restored.json
+```
+
+The `diff` prints nothing. `validate-restore` exits at 0. The verbatim `report.md` from this run is `examples/report.md`. A walkthrough of the fixture is in `examples/README.md`.
+
 ## GitHub Actions CI Workflow
 
 Verify committed diet plans and quarantine manifests automatically on every pull request.

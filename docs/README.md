@@ -18,6 +18,7 @@ Greenharvest asks which tests earn their CI runtime by ranking measured defect c
 - [Rust API Reference](https://david-engelmann.github.io/greenharvest/api/greenharvest/index.html) Generated crate documentation for library callers.
 - [Comparison](COMPARISON.md) Technical comparison against dynamic test-impact selection, coverage pruning, mutation tools, and sibling Gate Truth repositories.
 - [FAQ](FAQ.md) Direct answers to common engineering, sub-millisecond timing, budget exceedance, and historical format-naming questions.
+- [Examples](../examples/README.md) Bundled `examples/records.json` plan, the captured report, and the restore round trip whose `diff` prints nothing.
 - [Changelog](../CHANGELOG.md) Release milestone summaries.
 - [Security Policy](../SECURITY.md) Execution model and private vulnerability reporting.
 - [Contributing](../CONTRIBUTING.md) Contract-first development rules and exact-final-head local gates.
