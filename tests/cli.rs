@@ -387,7 +387,7 @@ fn test_a_budget_word_carrying_a_non_utf8_byte_is_spelled_by_its_representation(
     let records = scratch.root.join("records.json");
     std::fs::write(
         &records,
-        "{\"format\": \"suitediet-records/1\", \"suite\": \"s\", \"tests\": [\
+        "{\"format\": \"greenharvest-records/1\", \"suite\": \"s\", \"tests\": [\
          {\"name\": \"test_a\", \"runtime_ms\": 10, \"caught\": []}]}\n",
     )
     .expect("the records document is staged");
@@ -488,7 +488,7 @@ const HELP_TOP_TEXT: &str = "usage: greenharvest {plan,restore,ingest,validate-r
 const HELP_PLAN_TEXT: &str = "usage: greenharvest plan RECORDS --budget-ms BUDGET --out-dir OUT_DIR\nplan removals under a runtime budget and write the report, the quarantine, and the remaining records\n--budget-ms BUDGET  the runtime budget in whole milliseconds\n--out-dir OUT_DIR  the directory the outputs are written to\n--emit-quarantine-list PATH  write the quarantined test names, one per line, to the path\n--strict-budget  exit 1 when the surviving and blocked runtime together exceed the budget\n-V, --version  print the version\n-h, --help  print this help\n";
 const HELP_RESTORE_TEXT: &str = "usage: greenharvest restore REMAINING QUARANTINE --out OUT\nrebuild the whole record set from the remaining records and the quarantine record\n--out OUT  the file the restored record set is written to\n-V, --version  print the version\n-h, --help  print this help\n";
 
-const POLICY_RECORDS: &str = r#"{"format": "suitediet-records/1", "suite": "policy suite", "tests": [{"name": "test_m100", "runtime_ms": 100, "caught": ["d1"]}, {"name": "test_m200", "runtime_ms": 200, "caught": ["d1"]}, {"name": "test_m300", "runtime_ms": 300, "caught": ["d1"]}, {"name": "test_solo", "runtime_ms": 4, "caught": ["d9"]}]}"#;
+const POLICY_RECORDS: &str = r#"{"format": "greenharvest-records/1", "suite": "policy suite", "tests": [{"name": "test_m100", "runtime_ms": 100, "caught": ["d1"]}, {"name": "test_m200", "runtime_ms": 200, "caught": ["d1"]}, {"name": "test_m300", "runtime_ms": 300, "caught": ["d1"]}, {"name": "test_solo", "runtime_ms": 4, "caught": ["d9"]}]}"#;
 
 const TABLE_WITH_UNCAUGHT: &str = r#"{"format": "greenharvest-catch-table/1", "suite": "policy table", "tests": [{"name": "alpha", "runtime_ms": 100}, {"name": "beta", "runtime_ms": 50}], "catches": [{"defect": "d1", "caught_by": ["alpha"]}, {"defect": "d9", "caught_by": []}]}"#;
 
@@ -1298,7 +1298,7 @@ fn spelling_accepted_by_the_table_reader(spelling: &str) -> bool {
 fn spelling_accepted_by_the_records_reader(spelling: &str) -> bool {
     let scratch = Scratch::new(&format!("census-records-{spelling}"));
     let records = format!(
-        "{{\"format\": \"suitediet-records/1\", \"suite\": \"census suite\", \"tests\": [{{\"name\": \"alpha\", \"{spelling}\": 1, \"caught\": [\"d1\"]}}]}}"
+        "{{\"format\": \"greenharvest-records/1\", \"suite\": \"census suite\", \"tests\": [{{\"name\": \"alpha\", \"{spelling}\": 1, \"caught\": [\"d1\"]}}]}}"
     );
     std::fs::write(scratch.root.join("records.json"), records).expect("the records write");
     let output = Command::new(binary())

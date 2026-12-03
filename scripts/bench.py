@@ -34,7 +34,7 @@ def main():
                     "runtime_ms": 10 + (i % 250),
                     "caught": sorted(set(caught)),
                 })
-            rec.write_text(json.dumps({"format": "suitediet-records/1", "suite": "synthetic-bench", "tests": tests}), encoding="utf-8")
+            rec.write_text(json.dumps({"format": "greenharvest-records/1", "suite": "synthetic-bench", "tests": tests}), encoding="utf-8")
             budget = str(sum(t["runtime_ms"] for t in tests) // 2)
 
             def do_plan():

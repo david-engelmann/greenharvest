@@ -75,12 +75,12 @@ const TABLE_TWO: &str = r#"{
 /// compactly with its keys shuffled and its tests standing
 /// out of name order, so the pin proves the comparison
 /// stands over values and not over spelling.
-const RECORDS_ONE: &str = r#"{"tests": [{"caught": ["d1"], "runtime_ms": 50, "name": "beta"}, {"name": "gamma", "runtime_ms": 10, "caught": []}, {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]}], "suite": "ingest validation suite", "format": "suitediet-records/1"}"#;
+const RECORDS_ONE: &str = r#"{"tests": [{"caught": ["d1"], "runtime_ms": 50, "name": "beta"}, {"name": "gamma", "runtime_ms": 10, "caught": []}, {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]}], "suite": "ingest validation suite", "format": "greenharvest-records/1"}"#;
 
 /// The record set the union of the two tables transposes
 /// to.
 const RECORDS_UNION: &str = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "ingest validation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2", "d4"]},

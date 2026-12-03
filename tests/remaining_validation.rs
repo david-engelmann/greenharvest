@@ -48,7 +48,7 @@ impl Drop for Scratch {
 /// delta, which catches nothing. The remaining set of the
 /// plan is alpha and gamma in name order.
 const RECORDS: &str = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "remaining validation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 100, "caught": ["d1"]},
@@ -222,7 +222,7 @@ fn test_a_remaining_set_from_another_budget_is_refused() {
 fn test_an_emptied_plan_remaining_set_validates() {
     let records = read_records_text(
         r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "emptied suite",
   "tests": [
     {"name": "eta", "runtime_ms": 30, "caught": []},

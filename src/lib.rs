@@ -5,12 +5,12 @@
 //!
 //! Defect-keyed `greenharvest-catch-table/1` inputs transpose and
 //! merge through `read_catch_table` and `read_catch_tables` into a
-//! normalized `suitediet-records/1` `RecordSet` with strict
+//! normalized `greenharvest-records/1` `RecordSet` with strict
 //! duplicate-key refusal. Exact arbitrary-precision `BigInt` and
 //! `Rational` arithmetic ranks each test by weighted defect catches
 //! per millisecond, `build_plan` and `build_quarantine` hold any test
 //! that uniquely catches a defect in the suite while staging cleared
-//! candidates into `suitediet-quarantine/1` and `remaining.json`,
+//! candidates into `greenharvest-quarantine/1` and `remaining.json`,
 //! `restore_records` reconstructs the full record set, and the six
 //! validator functions audit reports, markdown summaries, quarantine
 //! packs, remaining suites, restores, and ingested tables against

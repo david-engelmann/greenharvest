@@ -49,7 +49,7 @@ impl Drop for Scratch {
 /// their overlap, and the totals of two defects before the
 /// plan and two after.
 const RECORDS: &str = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "markdown validation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 100, "caught": ["d1"]},
@@ -262,7 +262,7 @@ fn test_the_markdown_of_a_plan_with_no_removals_validates() {
 /// carrying a carriage return, which the records reading
 /// accepts as it accepts any nonempty name.
 const RECORDS_CR: &str = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "markdown\rvalidation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 100, "caught": ["d1"]},

@@ -24,7 +24,7 @@ fn union_refusal(texts: &[&str]) -> String {
 #[test]
 fn test_a_repeated_key_speaks_ahead_of_a_format_fault() {
     let message = refusal(
-        r#"{"format": "suitediet-records/1", "format": "greenharvest-catch-table/1",
+        r#"{"format": "greenharvest-records/1", "format": "greenharvest-catch-table/1",
             "suite": "probe",
             "tests": [{"name": "alpha", "runtime_ms": 100}],
             "catches": []}"#,
@@ -35,7 +35,7 @@ fn test_a_repeated_key_speaks_ahead_of_a_format_fault() {
 #[test]
 fn test_a_fields_fault_speaks_ahead_of_a_format_fault() {
     let message = refusal(
-        r#"{"format": "suitediet-records/1", "suite": "probe",
+        r#"{"format": "greenharvest-records/1", "suite": "probe",
             "tests": [{"name": "alpha", "runtime_ms": 100}]}"#,
     );
     assert_eq!(
@@ -47,13 +47,13 @@ fn test_a_fields_fault_speaks_ahead_of_a_format_fault() {
 #[test]
 fn test_a_format_fault_speaks_ahead_of_a_tests_fault() {
     let message = refusal(
-        r#"{"format": "suitediet-records/1", "suite": "probe",
+        r#"{"format": "greenharvest-records/1", "suite": "probe",
             "tests": [],
             "catches": []}"#,
     );
     assert_eq!(
         message,
-        "the catch table carries the format name 'suitediet-records/1' rather than 'greenharvest-catch-table/1'"
+        "the catch table carries the format name 'greenharvest-records/1' rather than 'greenharvest-catch-table/1'"
     );
 }
 
@@ -75,7 +75,7 @@ fn test_an_earlier_tables_fault_speaks_ahead_of_a_later_tables_fault() {
             "tests": [{"name": "alpha", "runtime_ms": 100}],
             "catches": [{"defect": "d1", "caught_by": ["alpha"]},
                         {"defect": "d1", "caught_by": []}]}"#,
-        r#"{"format": "suitediet-records/1", "suite": "probe",
+        r#"{"format": "greenharvest-records/1", "suite": "probe",
             "tests": [{"name": "alpha", "runtime_ms": 100}],
             "catches": []}"#,
     ]);

@@ -1,7 +1,7 @@
 //! Reading of the measured record sets greenharvest ranks.
 //!
 //! A record set stands in one document whose format name is
-//! suitediet-records/1. Reading is exact. A missing field or an
+//! greenharvest-records/1. Reading is exact. A missing field or an
 //! unexpected field or a duplicated name or a repeated key is
 //! refused rather than guessed, because the plan is only as honest
 //! as the records it rests on.
@@ -14,8 +14,8 @@ use crate::jsonvalue::{parse_json, JsonValue, ParseFailure};
 use crate::pytext::path_display;
 use crate::render::{repr_string, repr_value};
 
-pub const RECORDS_FORMAT: &str = "suitediet-records/1";
-pub const QUARANTINE_FORMAT: &str = "suitediet-quarantine/1";
+pub const RECORDS_FORMAT: &str = "greenharvest-records/1";
+pub const QUARANTINE_FORMAT: &str = "greenharvest-quarantine/1";
 
 const DOCUMENT_FIELDS: [&str; 3] = ["format", "suite", "tests"];
 const RECORD_FIELDS: [&str; 3] = ["caught", "name", "runtime_ms"];

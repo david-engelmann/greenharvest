@@ -13,7 +13,7 @@ Greenharvest asks which tests earn their CI runtime and how to quarantine low-va
 
 ### 1. Strict JSON Reader and Catch-Table Union (`src/jsonvalue.rs`, `src/catchtable.rs`, `src/ingest.rs`)
 
-Every JSON input (`greenharvest-catch-table/1`, `suitediet-records/1`, `suitediet-quarantine/1`, and `suitediet-report/1`) passes through Greenharvest's pure-Rust JSON parser. Duplicate object keys at any nesting level are refused immediately with exit code `2`, and nesting depth is bounded at `4000` on an explicit large-stack worker thread so deeply nested inputs never trigger a process stack abort. On `ingest`, one or more sharded `greenharvest-catch-table/1` files are verified for suite and runtime agreement, transposed into `suitediet-records/1`, and checked for uncaught defects.
+Every JSON input (`greenharvest-catch-table/1`, `greenharvest-records/1`, `greenharvest-quarantine/1`, and `greenharvest-report/1`) passes through Greenharvest's pure-Rust JSON parser. Duplicate object keys at any nesting level are refused immediately with exit code `2`, and nesting depth is bounded at `4000` on an explicit large-stack worker thread so deeply nested inputs never trigger a process stack abort. On `ingest`, one or more sharded `greenharvest-catch-table/1` files are verified for suite and runtime agreement, transposed into `greenharvest-records/1`, and checked for uncaught defects.
 
 ### 2. Arbitrary-Precision `BigInt` Rational Ranking (`src/bigint.rs`, `src/rational.rs`, `src/ranking.rs`)
 
@@ -25,7 +25,7 @@ Given a strictly positive `--budget-ms` (`>= 1`), Greenharvest walks ranked test
 
 ### 4. Reversible Quarantine and Cross-Validators (`src/quarantine.rs`, `src/report.rs`, `src/render.rs`)
 
-Unblocked removals are written with their full `name`, `runtime_ms`, and `caught` arrays to `quarantine.json` (`suitediet-quarantine/1`) so `greenharvest restore` reproduces the pre-diet `suitediet-records/1` record set in canonical written form (sorted keys, two-space indentation, and trailing newline). Six dedicated validation doors (`validate-ingest`, `validate-report`, `validate-quarantine`, `validate-remaining`, `validate-markdown`, and `validate-restore`) re-derive expected documents from first principles to prevent stale or hand-edited artifacts in CI.
+Unblocked removals are written with their full `name`, `runtime_ms`, and `caught` arrays to `quarantine.json` (`greenharvest-quarantine/1`) so `greenharvest restore` reproduces the pre-diet `greenharvest-records/1` record set in canonical written form (sorted keys, two-space indentation, and trailing newline). Six dedicated validation doors (`validate-ingest`, `validate-report`, `validate-quarantine`, `validate-remaining`, `validate-markdown`, and `validate-restore`) re-derive expected documents from first principles to prevent stale or hand-edited artifacts in CI.
 
 ## Packaging and Runtime Footprint
 

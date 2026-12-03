@@ -1,5 +1,5 @@
 {
-  "format": "suitediet-quarantine/1",
+  "format": "greenharvest-quarantine/1",
   "suite": "synthetic-suite",
   "tests": [
     {

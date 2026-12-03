@@ -39,7 +39,7 @@ impl Drop for Scratch {
 /// pack, alpha on its unique catch, and one quarantined
 /// pack, delta, which catches nothing.
 const RECORDS: &str = r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "validation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 100, "caught": ["d1"]},
@@ -192,7 +192,7 @@ fn test_a_report_naming_the_wrong_budget_is_refused() {
 fn test_a_report_planned_from_other_records_is_refused() {
     let other = read_records_text(
         r#"{
-  "format": "suitediet-records/1",
+  "format": "greenharvest-records/1",
   "suite": "validation suite",
   "tests": [
     {"name": "alpha", "runtime_ms": 101, "caught": ["d1"]},

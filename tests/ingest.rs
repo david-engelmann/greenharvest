@@ -66,7 +66,7 @@ fn test_ingest_transposes_a_catch_table_into_records() {
     );
     let written = std::fs::read_to_string(&out_path).expect("the record set is written");
     let expected = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]},
             {"name": "beta", "runtime_ms": 50, "caught": ["d2"]},
             {"name": "gamma", "runtime_ms": 10, "caught": []}
@@ -180,7 +180,7 @@ fn test_a_catcher_repeated_in_one_row_is_refused() {
 fn test_the_ingested_records_plan_like_any_other() {
     let table = read_catch_table_text(TABLE).expect("the table reads");
     let direct = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]},
             {"name": "beta", "runtime_ms": 50, "caught": ["d2"]},
             {"name": "gamma", "runtime_ms": 10, "caught": []}
@@ -200,7 +200,7 @@ fn test_the_ingested_records_plan_like_any_other() {
 #[test]
 fn test_a_table_with_a_wrong_format_name_is_refused() {
     let error = read_catch_table_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe",
+        r#"{"format": "greenharvest-records/1", "suite": "probe",
             "tests": [{"name": "alpha", "runtime_ms": 100}],
             "catches": []}"#,
     )
@@ -285,7 +285,7 @@ fn test_ingest_unions_two_catch_tables_into_one_record_set() {
     );
     let written = std::fs::read_to_string(&out_path).expect("the record set is written");
     let expected = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]},
             {"name": "beta", "runtime_ms": 50, "caught": ["d2"]},
             {"name": "delta", "runtime_ms": 25, "caught": ["d3"]},
@@ -437,7 +437,7 @@ fn test_a_catcher_standing_in_no_table_is_refused_for_the_union() {
 fn test_the_union_plans_like_any_other_record_set() {
     let table = read_catch_tables_text(&[SHARD_A, SHARD_B]).expect("the union reads");
     let direct = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_ms": 100, "caught": ["d1", "d2"]},
             {"name": "beta", "runtime_ms": 50, "caught": ["d2"]},
             {"name": "delta", "runtime_ms": 25, "caught": ["d3"]},
@@ -458,7 +458,7 @@ fn test_the_union_plans_like_any_other_record_set() {
 #[test]
 fn test_a_records_runtime_in_microseconds_reads_at_the_ceiling() {
     let set = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_us": 400, "caught": ["d1"]},
             {"name": "beta", "runtime_us": 1000, "caught": []},
             {"name": "gamma", "runtime_us": 1001, "caught": []},
@@ -495,7 +495,7 @@ fn test_a_catch_table_runtime_in_microseconds_reads_at_the_ceiling() {
 #[test]
 fn test_a_microsecond_runtime_of_zero_refuses() {
     let error = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_us": 0, "caught": []}
         ]}"#,
     )
@@ -509,7 +509,7 @@ fn test_a_microsecond_runtime_of_zero_refuses() {
 #[test]
 fn test_a_microsecond_runtime_that_is_not_a_whole_number_refuses() {
     let error = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_us": 1.5, "caught": []}
         ]}"#,
     )
@@ -523,7 +523,7 @@ fn test_a_microsecond_runtime_that_is_not_a_whole_number_refuses() {
 #[test]
 fn test_a_test_carrying_both_runtime_fields_refuses() {
     let error = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_ms": 2, "runtime_us": 1500, "caught": []}
         ]}"#,
     )
@@ -537,7 +537,7 @@ fn test_a_test_carrying_both_runtime_fields_refuses() {
 #[test]
 fn test_a_mixed_document_reads_both_runtime_spellings() {
     let set = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_ms": 7, "caught": []},
             {"name": "beta", "runtime_us": 2500, "caught": []}
         ]}"#,
@@ -554,7 +554,7 @@ fn test_a_mixed_document_reads_both_runtime_spellings() {
 #[test]
 fn test_the_converted_runtime_flows_into_the_plan() {
     let set = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_us": 1500, "caught": ["d1"]}
         ]}"#,
     )
@@ -602,7 +602,7 @@ fn test_a_microsecond_catch_table_merges_at_the_converted_runtime() {
 #[test]
 fn test_the_records_written_from_a_microsecond_reading_carry_milliseconds_alone() {
     let set = read_records_text(
-        r#"{"format": "suitediet-records/1", "suite": "probe", "tests": [
+        r#"{"format": "greenharvest-records/1", "suite": "probe", "tests": [
             {"name": "alpha", "runtime_us": 400, "caught": ["d1"]}
         ]}"#,
     )
