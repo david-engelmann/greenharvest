@@ -575,7 +575,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 71 (char 70)"
+     "the records document is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 74 (char 73)"
     ]
    }
   },
@@ -590,7 +590,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 59 (char 58)"
+     "the records document is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 62 (char 61)"
     ]
    }
   },
@@ -620,7 +620,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Extra data: line 1 column 179 (char 178)"
+     "the records document is not valid JSON: Extra data: line 1 column 182 (char 181)"
     ]
    }
   },
@@ -635,7 +635,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 34 (char 33)"
+     "the records document is not valid JSON: Expecting property name enclosed in double quotes: line 1 column 37 (char 36)"
     ]
    }
   },
@@ -680,7 +680,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Invalid \\escape: line 1 column 31 (char 30)"
+     "the records document is not valid JSON: Invalid \\escape: line 1 column 34 (char 33)"
     ]
    }
   },
@@ -695,7 +695,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Invalid \\uXXXX escape: line 1 column 32 (char 31)"
+     "the records document is not valid JSON: Invalid \\uXXXX escape: line 1 column 35 (char 34)"
     ]
    }
   },
@@ -770,7 +770,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Expecting ',' delimiter: line 1 column 88 (char 87)"
+     "the records document is not valid JSON: Expecting ',' delimiter: line 1 column 91 (char 90)"
     ]
    }
   },
@@ -785,7 +785,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Expecting ',' delimiter: line 1 column 88 (char 87)"
+     "the records document is not valid JSON: Expecting ',' delimiter: line 1 column 91 (char 90)"
     ]
    }
   },
@@ -800,7 +800,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Expecting value: line 1 column 87 (char 86)"
+     "the records document is not valid JSON: Expecting value: line 1 column 90 (char 89)"
     ]
    }
   },
@@ -815,7 +815,7 @@
    "expect": {
     "error": [
      "GreenharvestError",
-     "the records document is not valid JSON: Expecting ',' delimiter: line 1 column 88 (char 87)"
+     "the records document is not valid JSON: Expecting ',' delimiter: line 1 column 91 (char 90)"
     ]
    }
   },
